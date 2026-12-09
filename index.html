@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bindle — a simpler, faster Finder for macOS</title>
+<meta name="description" content="Bindle is a warm, native SwiftUI file browser for macOS: plain-English search across every disk, Clean Up, split view and workspaces.">
+<meta property="og:title" content="Bindle — a simpler, faster Finder for macOS">
+<meta property="og:description" content="Bindle is a warm, native SwiftUI file browser for macOS: plain-English search across every disk, Clean Up, split view and workspaces.">
+<meta property="og:image" content="assets/grid-light.png">
+<meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1714" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><div class="bar-in">
+  <a class="brand" href="index.html" aria-label="Bindle, home"><svg viewBox="0 0 40 34" aria-hidden="true" class="face"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse class="eye" cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse class="eye" cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>Bindle</a>
+  <nav aria-label="Main">
+    <a href="index.html#features" class="wide">Features</a>
+    <a href="docs/index.html">Docs</a>
+    <a href="faq.html" class="wide">Q&amp;A</a>
+    <a href="changelog.html" class="wide">Changelog</a>
+    <button class="theme" type="button" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <a class="cta" href="index.html#get">Get Bindle</a>
+  </nav>
+</div></div></header>
+<main>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <a class="pill" href="docs/search.html" data-reveal><b>NEW</b>Plain-English search for every disk <span aria-hidden="true">→</span></a>
+    <h1 data-reveal style="--d:.06s" aria-label="Meet your new Finder: Bindle.">Meet your new <span class="strike">Finder</span><span class="l2"><span class="one"><svg viewBox="0 0 40 34" aria-hidden="true" class="face"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse class="eye" cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse class="eye" cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg><em class="it">Bindle.</em></span></span></h1>
+    <p class="lede" data-reveal style="--d:.14s">A simpler, faster file browser for your Mac. Warm paper by day, espresso by night, one search for every disk, and a little folder that tells you what just happened.</p>
+    <div class="actions" data-reveal style="--d:.2s">
+      <a class="btn primary" href="#get">Get Bindle <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn quiet" href="#search">See it work <span class="arrow down" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="meta" data-reveal style="--d:.26s"><span>macOS 15 or later</span><span>Native SwiftUI</span><span>No subscription, no tracking</span></div>
+    <div class="stage">
+      <div class="window" data-tilt="26" data-from=".84"><img class="only-light" src="assets/grid-light.png" width="1200" height="812" alt="Bindle showing a folder called Studio as a grid of coloured folders"><img class="only-dark" src="assets/grid-dark.png" width="1200" height="812" alt="Bindle showing a folder called Studio as a grid of coloured folders, in dark mode" loading="lazy"></div>
+      <div class="float f1" data-float="1.2"><div class="toast"><svg viewBox="0 0 40 34" aria-hidden="true" class="face"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse class="eye" cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse class="eye" cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg><div>Moved 3 files to Invoices<small>just now</small></div><span class="undo">Undo</span></div></div>
+      <div class="float f3" data-float="1.5"><div class="toast"><div><small>Clean Up found</small><span class="bignum">12.4 GB</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="marquee">
+  <p class="label">Type it the way you’d say it</p>
+  <div class="track" aria-hidden="true"><span class="chip"><i>›</i>photos from last month</span><span class="chip"><i>›</i>big videos in downloads</span><span class="chip"><i>›</i>pdfs from this week</span><span class="chip"><i>›</i>invoice xlsx since march</span><span class="chip"><i>›</i>screenshots older than 30 days</span><span class="chip"><i>›</i>presentations on the t9 drive</span><span class="chip"><i>›</i>songs from 2024</span><span class="chip"><i>›</i>recent spreadsheets</span><span class="chip"><i>›</i>folders named taxes</span><span class="chip"><i>›</i>archives over 1 gb</span><span class="chip"><i>›</i>/ ~/Documents</span><span class="chip"><i>›</i>pdfs from last week over 5 mb in downloads</span><span class="chip"><i>›</i>photos from last month</span><span class="chip"><i>›</i>big videos in downloads</span><span class="chip"><i>›</i>pdfs from this week</span><span class="chip"><i>›</i>invoice xlsx since march</span><span class="chip"><i>›</i>screenshots older than 30 days</span><span class="chip"><i>›</i>presentations on the t9 drive</span><span class="chip"><i>›</i>songs from 2024</span><span class="chip"><i>›</i>recent spreadsheets</span><span class="chip"><i>›</i>folders named taxes</span><span class="chip"><i>›</i>archives over 1 gb</span><span class="chip"><i>›</i>/ ~/Documents</span><span class="chip"><i>›</i>pdfs from last week over 5 mb in downloads</span></div>
+  <div class="track rev" aria-hidden="true"><span class="chip"><i>›</i>songs from 2024</span><span class="chip"><i>›</i>recent spreadsheets</span><span class="chip"><i>›</i>folders named taxes</span><span class="chip"><i>›</i>archives over 1 gb</span><span class="chip"><i>›</i>/ ~/Documents</span><span class="chip"><i>›</i>pdfs from last week over 5 mb in downloads</span><span class="chip"><i>›</i>photos from last month</span><span class="chip"><i>›</i>big videos in downloads</span><span class="chip"><i>›</i>pdfs from this week</span><span class="chip"><i>›</i>invoice xlsx since march</span><span class="chip"><i>›</i>screenshots older than 30 days</span><span class="chip"><i>›</i>presentations on the t9 drive</span><span class="chip"><i>›</i>songs from 2024</span><span class="chip"><i>›</i>recent spreadsheets</span><span class="chip"><i>›</i>folders named taxes</span><span class="chip"><i>›</i>archives over 1 gb</span><span class="chip"><i>›</i>/ ~/Documents</span><span class="chip"><i>›</i>pdfs from last week over 5 mb in downloads</span><span class="chip"><i>›</i>photos from last month</span><span class="chip"><i>›</i>big videos in downloads</span><span class="chip"><i>›</i>pdfs from this week</span><span class="chip"><i>›</i>invoice xlsx since march</span><span class="chip"><i>›</i>screenshots older than 30 days</span><span class="chip"><i>›</i>presentations on the t9 drive</span></div>
+</div>
+
+<section id="search"><div class="wrap split">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Search</div>
+    <h2 data-reveal style="--d:.05s">Find anything. <em class="it">Say it</em> like you would.</h2>
+    <p data-reveal style="--d:.1s">Bindle asks the Spotlight index your Mac already keeps, so results land as you type, across every disk. It reads kinds, dates, sizes and places out of plain English.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>Chips show what it understood.</strong> Click × to drop one.</span></li>
+      <li><span><strong>This folder or everywhere</strong>, names or what’s inside the files.</span></li>
+      <li><span><strong>Type <code>/</code> or <code>~</code></strong> to jump straight to a path.</span></li>
+    </ul>
+    <p style="margin-top:26px" data-reveal><a href="docs/search.html">Everything search understands →</a></p>
+  </div>
+  <div class="palette" data-on="search" data-reveal style="--d:.1s" aria-label="A search demo: queries typed in plain English and the chips Bindle makes from them">
+    <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="typed">pdfs from last week over 5 mb in downloads</span><span class="caret" aria-hidden="true"></span></div>
+    <div class="chips"></div>
+    <div class="results"></div>
+    <div class="foot"><span><kbd>↩</kbd> Open</span><span><kbd>⌘↩</kbd> Show in folder</span><span><kbd>⌘Y</kbd> Preview</span><span><kbd>esc</kbd> Back to your app</span></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow" data-reveal>Why Bindle</div>
+    <h2 data-reveal style="--d:.05s">Eight things Bindle <em class="it">gets right.</em></h2>
+    <p data-reveal style="--d:.1s">Everything you’d want to know sits right under the name. Folders are objects with their own colour. Nothing to configure.</p>
+  </div>
+  <div class="features"><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:205" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Search</span><h3>Every disk, instantly</h3><p>Built on the Spotlight index your Mac already keeps. Nothing to index, nothing running in the background.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:28" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Plain English</span><h3>Say it like a person</h3><p>“big videos in downloads”. What Bindle understood shows up as chips you can drop with a click.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:140" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Clean Up</span><h3>Space back, safely</h3><p>Duplicates, old installers, stale downloads. Green is safe, orange is your call, and Undo always works.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:265" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Split view</span><h3>Two folders, side by side</h3><p><kbd>⌘D</kbd> splits the window. <kbd>F5</kbd> copies and <kbd>F6</kbd> moves to the other pane.</p></div><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:45" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Copies</span><h3>Nothing half-written</h3><p>Progress with time left and a Stop button. A move never deletes an original until all of it has arrived.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:330" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Workspaces</span><h3>Every project, one key</h3><p>Save a window’s tabs and panes with <kbd>⌃⌘S</kbd> and bring them back with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:175" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Everywhere</span><h3><kbd>⌃⇧Space</kbd> from any app</h3><p>Bindle comes forward with search open. Press esc and you’re back where you were.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:350" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Folders</span><h3>Every folder has a colour</h3><p>And a lid that lifts when you drag something over it. Drop it in and it gulps.</p></div></div>
+</div></section>
+
+<section><div class="wrap split flip">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Folders</div>
+    <h2 data-reveal style="--d:.05s">Read a folder <em class="it">at a glance.</em></h2>
+    <p data-reveal style="--d:.1s">A big header says what’s inside and when it last changed. Every row carries its kind and size, so there’s no column to read across.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>“6 files and 4 folders, updated just now.”</strong> Said like a person.</span></li>
+      <li><span><strong>Rename right where the name is.</strong> <kbd>↩</kbd> keeps it, <kbd>esc</kbd> cancels.</span></li>
+      <li><span><strong>Drop onto any folder</strong>, in the window or the sidebar. Its lid opens to take it.</span></li>
+    </ul>
+  </div>
+  <div class="tilt-wrap" data-reveal><div class="window" data-tilt="14" data-from=".92"><img class="only-light" src="assets/list-light.png" width="1200" height="812" alt="The Studio folder as a list with sizes and kinds under every name" loading="lazy"><img class="only-dark" src="assets/list-dark.png" width="1200" height="812" alt="The Studio folder as a list with sizes and kinds under every name, in dark mode" loading="lazy"></div></div>
+</div></section>
+
+<section id="clean-up"><div class="wrap split">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Clean Up</div>
+    <h2 data-reveal style="--d:.05s">Space back, <em class="it">nothing lost.</em></h2>
+    <p data-reveal style="--d:.1s">Press <kbd>⇧⌘K</kbd> and Bindle has a look around. Green cards are safe and come ticked. Orange ones are your call. Everything goes to the Trash, and Undo puts it back.</p>
+    <p data-reveal style="--d:.15s;font-size:16px;color:var(--ink-3)">Go on, try it. Nothing here touches your files.</p>
+  </div>
+  <div class="clean" data-on="clean" data-reveal style="--d:.1s">
+    <div class="clean-top"><div><h3>Clean Up</h3><div class="freed">Ticked and ready to go</div></div><div class="total"><b>0.0</b><small>GB</small></div></div>
+    <div class="finds"><label class="find" data-gb="3.8"><input type="checkbox" checked aria-label="Duplicates"><div class="ic" style="--h:205" aria-hidden="true">📄</div><div><b>Duplicates</b><span>Byte-for-byte identical. The first copy is kept. · 3.8 GB</span></div><span class="who safe">Safe</span></label><label class="find" data-gb="2.4"><input type="checkbox" checked aria-label="Installers"><div class="ic" style="--h:28" aria-hidden="true">📦</div><div><b>Installers</b><span>Disk images and packages in Downloads. · 2.4 GB</span></div><span class="who safe">Safe</span></label><label class="find" data-gb="0.9"><input type="checkbox" aria-label="Old screenshots"><div class="ic" style="--h:285" aria-hidden="true">📸</div><div><b>Old screenshots</b><span>On your Desktop, more than a month old. · 0.9 GB</span></div><span class="who call">Your call</span></label><label class="find" data-gb="1.6"><input type="checkbox" aria-label="Old downloads"><div class="ic" style="--h:140" aria-hidden="true">⬇️</div><div><b>Old downloads</b><span>Sat in Downloads for over three months. · 1.6 GB</span></div><span class="who call">Your call</span></label><label class="find" data-gb="7.2"><input type="checkbox" aria-label="Large, untouched files"><div class="ic" style="--h:45" aria-hidden="true">🗄️</div><div><b>Large, untouched files</b><span>Over 500 MB, unchanged in six months. · 7.2 GB</span></div><span class="who call">Your call</span></label></div>
+    <div class="clean-go"><div class="undo-toast" role="status"><span>Moved to the Trash</span><button type="button">Undo</button></div><button class="btn primary go" type="button">Move to Trash</button></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head">
+    <div class="eyebrow" data-reveal>Paper</div>
+    <h2 data-reveal style="--d:.05s">Paper by day. <em class="it">Espresso</em> by night.</h2>
+    <p data-reveal style="--d:.1s">Glass chrome, paper content, a terracotta accent that turns amber after dark. Drag the line.</p>
+  </div>
+  <div class="compare" data-on="compare" data-reveal>
+    <img src="assets/list-light.png" width="1200" height="812" alt="Bindle in light mode" loading="lazy">
+    <div class="night"><img src="assets/list-dark.png" width="1200" height="812" alt="Bindle in dark mode" loading="lazy"></div>
+    <span class="lbl d">Day</span><span class="lbl n">Night</span>
+    <div class="handle"><button class="knob" type="button" aria-label="Drag to compare day and night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></button></div>
+  </div>
+</div></section>
+
+<section id="keys"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow" data-reveal>Keyboard</div>
+    <h2 data-reveal style="--d:.05s">One shortcut, <em class="it">from anywhere.</em></h2>
+    <p data-reveal style="--d:.1s">Press it in any app and Bindle comes forward with search open. Press esc and it hands you back.</p>
+  </div>
+  <div class="keys" data-on="keys" aria-label="Control, Shift, Space"><div class="key">⌃</div><div class="key">⇧</div><div class="key wide">space</div></div>
+  <div class="shortcuts" data-reveal><div>Search every disk<span><kbd>⌘K</kbd></span></div><div>From any app<span><kbd>⌃⇧Space</kbd></span></div><div>Clean Up<span><kbd>⇧⌘K</kbd></span></div><div>List / grid<span><kbd>⌘1</kbd> <kbd>⌘2</kbd></span></div><div>Quick Look<span><kbd>Space</kbd></span></div><div>Info, with folder sizes<span><kbd>⌘I</kbd></span></div><div>Split view<span><kbd>⌘D</kbd></span></div><div>Rename in place<span><kbd>⌘R</kbd></span></div><div>Trash, then undo<span><kbd>⌘⌫</kbd> <kbd>⌘Z</kbd></span></div></div>
+  <p class="more" data-reveal><a href="docs/shortcuts.html">All the shortcuts →</a></p>
+</div></section>
+
+<section id="get"><div class="wrap">
+  <div class="get">
+    <div class="copy">
+      <div class="eyebrow" data-reveal>Get Bindle</div>
+      <h2 data-reveal style="--d:.05s">Build it in <em class="it">a minute.</em></h2>
+      <p data-reveal style="--d:.1s">Bindle is a small Swift package with no dependencies. All you need is a Mac on macOS 15 or later and Apple’s command line tools.</p>
+    </div>
+    <div class="steps" data-reveal style="--d:.1s">
+      <div class="step"><div><strong>Install the command line tools</strong><p>Skip this if you already have Xcode.</p><pre><code>xcode-select --install</code><button class="copybtn" type="button">Copy</button></pre></div></div>
+      <div class="step"><div><strong>Get the source</strong><p>Download or clone Bindle’s source code and open its folder in Terminal.</p></div></div>
+      <div class="step"><div><strong>Build and open</strong><p>Builds Bindle.app right there and opens it.</p><pre><code>./build.sh run</code><button class="copybtn" type="button">Copy</button></pre></div></div>
+      <div class="step"><div><strong>Make it yours</strong><p>Move Bindle.app to Applications and turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="end" data-on="end">
+  <div class="wrap">
+    <h2 data-reveal>Open a Finder <em class="it">you like.</em></h2>
+    <a class="btn primary" href="#get" data-reveal style="--d:.08s">Get Bindle <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+  <div class="word-face"><svg viewBox="0 0 40 34" aria-hidden="true" class="face"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse class="eye" cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse class="eye" cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></div>
+  <p class="word" aria-hidden="true">Bindle</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+  <span>Bindle · a simpler, faster Finder for macOS</span>
+  <span class="links"><a href="docs/index.html">Docs</a><a href="docs/search.html">Search</a><a href="docs/shortcuts.html">Shortcuts</a><a href="faq.html">Q&amp;A</a><a href="changelog.html">Changelog</a><a href="index.html#get">Get Bindle</a></span>
+</div></footer>
+<script src="assets/main.js" defer></script>
+</body>
+</html>
