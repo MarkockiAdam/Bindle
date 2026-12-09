@@ -1,0 +1,413 @@
+import os, re
+OUT = "/Volumes/T9/One Finder/website"
+
+FACE = ('<svg viewBox="0 0 40 34" aria-hidden="true" class="face"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/>'
+        '<ellipse class="eye" cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse class="eye" cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/>'
+        '<path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>')
+MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>'
+ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>'
+
+def folder(h):
+    return f'<div class="folder" style="--h:{h}" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div>'
+
+def page(path, title, desc, body, cur, script=False):
+    up = "../" if "/" in path else ""
+    def nav(href, label, key, cls=""):
+        c = ' aria-current="page"' if key == cur else ""
+        k = f' class="{cls}"' if cls else ""
+        return f'<a href="{up}{href}"{c}{k}>{label}</a>'
+    html = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{up}assets/grid-light.png">
+<meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1714" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{up}assets/favicon.png">
+<link rel="apple-touch-icon" href="{up}assets/icon.png">
+<link rel="stylesheet" href="{up}assets/style.css">
+<script src="{up}assets/theme.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><div class="bar-in">
+  <a class="brand" href="{up}index.html" aria-label="Bindle, home">{FACE}Bindle</a>
+  <nav aria-label="Main">
+    {nav("index.html#features","Features","features","wide")}
+    {nav("docs/index.html","Docs","docs")}
+    {nav("faq.html","Q&amp;A","faq","wide")}
+    {nav("changelog.html","Changelog","changelog","wide")}
+    <button class="theme" type="button" aria-label="Switch theme">{MOON}{SUN}</button>
+  </nav>
+</div></div></header>
+<main>
+{body}
+</main>
+<footer><div class="wrap">
+  <span>Bindle · a simpler, faster Finder for macOS</span>
+  <span class="links"><a href="{up}docs/index.html">Docs</a><a href="{up}docs/search.html">Search</a><a href="{up}docs/shortcuts.html">Shortcuts</a><a href="{up}faq.html">Q&amp;A</a><a href="{up}changelog.html">Changelog</a></span>
+</div></footer>
+{f'<script src="{up}assets/main.js" defer></script>' if script else f'<script src="{up}assets/main.js" defer></script>'}
+</body>
+</html>
+'''
+    full = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    open(full, "w").write(html)
+
+def pair(name, alt, eager=False):
+    lz = "" if eager else ' loading="lazy"'
+    return (f'<img class="only-light" src="assets/{name}-light.png" width="1200" height="812" alt="{alt}"{lz}>'
+            f'<img class="only-dark" src="assets/{name}-dark.png" width="1200" height="812" alt="{alt}, in dark mode" loading="lazy">')
+
+queries = ["photos from last month", "big videos in downloads", "pdfs from this week", "invoice xlsx since march", "screenshots older than 30 days",
+           "presentations on the t9 drive", "songs from 2024", "recent spreadsheets", "folders named taxes", "archives over 1 gb", "/ ~/Documents", "pdfs from last week over 5 mb in downloads"]
+def track(items, rev=False):
+    chips = "".join(f'<span class="chip"><i>›</i>{q}</span>' for q in items)
+    return f'<div class="track{" rev" if rev else ""}" aria-hidden="true">{chips}{chips}</div>'
+
+features = [
+    (205, "Search", "Every disk, instantly", "Built on the Spotlight index your Mac already keeps. Nothing to index, nothing running in the background."),
+    (28, "Plain English", "Say it like a person", "“big videos in downloads”. What Bindle understood shows up as chips you can drop with a click."),
+    (140, "Clean Up", "Space back, safely", "Duplicates, old installers, stale downloads. Green is safe, orange is your call, and Undo always works."),
+    (265, "Split view", "Two folders, side by side", "<kbd>⌘D</kbd> splits the window. <kbd>F5</kbd> copies and <kbd>F6</kbd> moves to the other pane."),
+    (45, "Copies", "Nothing half-written", "Progress with time left and a Stop button. A move never deletes an original until all of it has arrived."),
+    (330, "Workspaces", "Every project, one key", "Save a window’s tabs and panes with <kbd>⌃⌘S</kbd> and bring them back with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>."),
+    (175, "Everywhere", "<kbd>⌃⇧Space</kbd> from any app", "Bindle comes forward with search open. Press esc and you’re back where you were."),
+    (350, "Folders", "Every folder has a colour", "And a lid that lifts when you drag something over it. Drop it in and it gulps."),
+]
+fcards = "".join(f'''<div class="card" data-reveal style="--d:{(i % 4) * 0.06:.2f}s">{folder(h)}<span class="tag">{tag}</span><h3>{t}</h3><p>{p}</p></div>''' for i, (h, tag, t, p) in enumerate(features))
+
+finds = [
+    ("Duplicates", "Byte-for-byte identical. The first copy is kept.", "📄", 205, "3.8", "safe", True),
+    ("Installers", "Disk images and packages in Downloads.", "📦", 28, "2.4", "safe", True),
+    ("Old screenshots", "On your Desktop, more than a month old.", "📸", 285, "0.9", "call", False),
+    ("Old downloads", "Sat in Downloads for over three months.", "⬇️", 140, "1.6", "call", False),
+    ("Large, untouched files", "Over 500 MB, unchanged in six months.", "🗄️", 45, "7.2", "call", False),
+]
+frows = "".join(f'''<label class="find" data-gb="{gb}"><input type="checkbox"{" checked" if on else ""} aria-label="{t}"><div class="ic" style="--h:{h}" aria-hidden="true">{ic}</div><div><b>{t}</b><span>{d} · {gb} GB</span></div><span class="who {who}">{"Safe" if who == "safe" else "Your call"}</span></label>''' for t, d, ic, h, gb, who, on in finds)
+
+shortcuts = [("Search every disk", "<kbd>⌘K</kbd>"), ("From any app", "<kbd>⌃⇧Space</kbd>"), ("Clean Up", "<kbd>⇧⌘K</kbd>"),
+             ("List / grid", "<kbd>⌘1</kbd> <kbd>⌘2</kbd>"), ("Quick Look", "<kbd>Space</kbd>"), ("Info, with folder sizes", "<kbd>⌘I</kbd>"),
+             ("Split view", "<kbd>⌘D</kbd>"), ("Rename in place", "<kbd>⌘R</kbd>"), ("Trash, then undo", "<kbd>⌘⌫</kbd> <kbd>⌘Z</kbd>")]
+srows = "".join(f"<div>{a}<span>{b}</span></div>" for a, b in shortcuts)
+
+index = f'''
+<div class="hero" id="top">
+  <div class="wrap">
+    <a class="pill" href="docs/search.html" data-reveal><b>NEW</b>Plain-English search for every disk <span aria-hidden="true">→</span></a>
+    <h1 data-reveal style="--d:.06s" aria-label="Meet your new Finder: Bindle.">Meet your new <span class="strike">Finder</span><span class="l2"><span class="one">{FACE}<em class="it">Bindle.</em></span></span></h1>
+    <p class="lede" data-reveal style="--d:.14s">A simpler, faster file browser for your Mac. Warm paper by day, espresso by night, one search for every disk, and a little folder that tells you what just happened.</p>
+    <div class="actions" data-reveal style="--d:.2s">
+      <a class="btn primary" href="https://github.com/MarkockiAdam/Bindle/archive/refs/heads/main.zip">Download Bindle <span class="arrow down" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="meta" data-reveal style="--d:.26s"><span>macOS 15 or later</span><span>Native SwiftUI</span><span>No subscription, no tracking</span></div>
+    <div class="stage">
+      <div class="window" data-tilt="26" data-from=".84">{pair("grid", "Bindle showing a folder called Studio as a grid of coloured folders", True)}</div>
+    </div>
+  </div>
+</div>
+
+<div class="marquee">
+  <p class="label">Type it the way you’d say it</p>
+  {track(queries[:6] + queries[6:])}
+  {track(queries[6:] + queries[:6], True)}
+</div>
+
+<section id="search"><div class="wrap split">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Search</div>
+    <h2 data-reveal style="--d:.05s">Find anything. <em class="it">Say it</em> like you would.</h2>
+    <p data-reveal style="--d:.1s">Bindle asks the Spotlight index your Mac already keeps, so results land as you type, across every disk. It reads kinds, dates, sizes and places out of plain English.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>Chips show what it understood.</strong> Click × to drop one.</span></li>
+      <li><span><strong>This folder or everywhere</strong>, names or what’s inside the files.</span></li>
+      <li><span><strong>Type <code>/</code> or <code>~</code></strong> to jump straight to a path.</span></li>
+    </ul>
+    <p style="margin-top:26px" data-reveal><a href="docs/search.html">Everything search understands →</a></p>
+  </div>
+  <div class="palette" data-on="search" data-reveal style="--d:.1s" aria-label="A search demo: queries typed in plain English and the chips Bindle makes from them">
+    <div class="field">{SEARCH}<span class="typed">pdfs from last week over 5 mb in downloads</span><span class="caret" aria-hidden="true"></span></div>
+    <div class="chips"></div>
+    <div class="results"></div>
+    <div class="foot"><span><kbd>↩</kbd> Open</span><span><kbd>⌘↩</kbd> Show in folder</span><span><kbd>⌘Y</kbd> Preview</span><span><kbd>esc</kbd> Back to your app</span></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow" data-reveal>Why Bindle</div>
+    <h2 data-reveal style="--d:.05s">Eight things Bindle <em class="it">gets right.</em></h2>
+    <p data-reveal style="--d:.1s">Everything you’d want to know sits right under the name. Folders are objects with their own colour. Nothing to configure.</p>
+  </div>
+  <div class="features">{fcards}</div>
+</div></section>
+
+<section><div class="wrap split flip">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Folders</div>
+    <h2 data-reveal style="--d:.05s">Read a folder <em class="it">at a glance.</em></h2>
+    <p data-reveal style="--d:.1s">A big header says what’s inside and when it last changed. Every row carries its kind and size, so there’s no column to read across.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>“6 files and 4 folders, updated just now.”</strong> Said like a person.</span></li>
+      <li><span><strong>Rename right where the name is.</strong> <kbd>↩</kbd> keeps it, <kbd>esc</kbd> cancels.</span></li>
+      <li><span><strong>Drop onto any folder</strong>, in the window or the sidebar. Its lid opens to take it.</span></li>
+    </ul>
+  </div>
+  <div class="tilt-wrap" data-reveal><div class="window" data-tilt="14" data-from=".92">{pair("list", "The Studio folder as a list with sizes and kinds under every name")}</div></div>
+</div></section>
+
+<section id="clean-up"><div class="wrap split">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Clean Up</div>
+    <h2 data-reveal style="--d:.05s">Space back, <em class="it">nothing lost.</em></h2>
+    <p data-reveal style="--d:.1s">Press <kbd>⇧⌘K</kbd> and Bindle has a look around. Green cards are safe and come ticked. Orange ones are your call. Everything goes to the Trash, and Undo puts it back.</p>
+    <p data-reveal style="--d:.15s;font-size:16px;color:var(--ink-3)">Go on, try it. Nothing here touches your files.</p>
+  </div>
+  <div class="clean" data-on="clean" data-reveal style="--d:.1s">
+    <div class="clean-top"><div><h3>Clean Up</h3><div class="freed">Ticked and ready to go</div></div><div class="total"><b>0.0</b><small>GB</small></div></div>
+    <div class="finds">{frows}</div>
+    <div class="clean-go"><div class="undo-toast" role="status"><span>Moved to the Trash</span><button type="button">Undo</button></div><button class="btn primary go" type="button">Move to Trash</button></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head">
+    <div class="eyebrow" data-reveal>Paper</div>
+    <h2 data-reveal style="--d:.05s">Paper by day. <em class="it">Espresso</em> by night.</h2>
+    <p data-reveal style="--d:.1s">Glass chrome, paper content, a terracotta accent that turns amber after dark. Drag the line.</p>
+  </div>
+  <div class="compare" data-on="compare" data-reveal>
+    <img src="assets/list-light.png" width="1200" height="812" alt="Bindle in light mode" loading="lazy">
+    <div class="night"><img src="assets/list-dark.png" width="1200" height="812" alt="Bindle in dark mode" loading="lazy"></div>
+    <span class="lbl d">Day</span><span class="lbl n">Night</span>
+    <div class="handle"><button class="knob" type="button" aria-label="Drag to compare day and night">{ARROWS}</button></div>
+  </div>
+</div></section>
+
+<section id="keys"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow" data-reveal>Keyboard</div>
+    <h2 data-reveal style="--d:.05s">One shortcut, <em class="it">from anywhere.</em></h2>
+    <p data-reveal style="--d:.1s">Press it in any app and Bindle comes forward with search open. Press esc and it hands you back.</p>
+  </div>
+  <div class="keys" data-on="keys" aria-label="Control, Shift, Space"><div class="key">⌃</div><div class="key">⇧</div><div class="key wide">space</div></div>
+  <div class="shortcuts" data-reveal>{srows}</div>
+  <p class="more" data-reveal><a href="docs/shortcuts.html">All the shortcuts →</a></p>
+</div></section>
+
+<section id="get"><div class="wrap">
+  <div class="get">
+    <div class="copy">
+      <div class="eyebrow" data-reveal>Get Bindle</div>
+      <h2 data-reveal style="--d:.05s">Build it in <em class="it">a minute.</em></h2>
+      <p data-reveal style="--d:.1s">Bindle is a small Swift package with no dependencies. All you need is a Mac on macOS 15 or later and Apple’s command line tools.</p>
+    </div>
+    <div class="steps" data-reveal style="--d:.1s">
+      <div class="step"><div><strong>Install the command line tools</strong><p>Skip this if you already have Xcode.</p><pre><code>xcode-select --install</code><button class="copybtn" type="button">Copy</button></pre></div></div>
+      <div class="step"><div><strong>Get the source</strong><p>Use the Download button at the top, unzip it, and open the <code>Bindle-main</code> folder in Terminal.</p></div></div>
+      <div class="step"><div><strong>Build and open</strong><p>Builds Bindle.app right there and opens it.</p><pre><code>./build.sh run</code><button class="copybtn" type="button">Copy</button></pre></div></div>
+      <div class="step"><div><strong>Make it yours</strong><p>Move Bindle.app to Applications and turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="end" data-on="end">
+  <div class="wrap">
+    <h2 data-reveal>Open a Finder <em class="it">you like.</em></h2>
+  </div>
+  <div class="word-face">{FACE}</div>
+  <p class="word" aria-hidden="true">Bindle</p>
+</div>
+'''
+page("index.html", "Bindle — a simpler, faster Finder for macOS",
+     "Bindle is a warm, native SwiftUI file browser for macOS: plain-English search across every disk, Clean Up, split view and workspaces.", index, "", True)
+
+def tabs(cur):
+    t = [("index.html", "Overview", "docs"), ("search.html", "Search", "search"), ("clean-up.html", "Clean Up", "cleanup"), ("shortcuts.html", "Shortcuts", "shortcuts")]
+    return '<nav class="doc-tabs" aria-label="Docs">' + "".join(f'<a href="{h}"{" aria-current=\"page\"" if k == cur else ""}>{l}</a>' for h, l, k in t) + "</nav>"
+
+def kbd(k):
+    if "double-click" in k or k == "Type letters":
+        return k.replace("↩", "<kbd>↩</kbd>").replace("⌘-double-click", "<kbd>⌘</kbd>-double-click")
+    if k == "⇧⌘H D O L A I": return "<kbd>⇧⌘H</kbd> D O L A I"
+    parts = re.split(r'( · | / | then | … )', k)
+    return "".join(p if p in (" · ", " / ", " then ", " … ") else f"<kbd>{p}</kbd>" for p in parts)
+
+rows = [
+ ("Everywhere", [("⌃⇧Space", "From any app: bring Bindle forward with search open (esc hands you back)"), ("⌘K / ⌘F", "Search every disk; type <code>/</code> or <code>~</code> to jump to a path"), ("⇧⌘K", "Clean Up")]),
+ ("In search", [("↩", "Open"), ("⌘↩", "Show in its folder"), ("⌘Y", "Preview")]),
+ ("Moving around", [("⌘[ · ⌘] · ⌘↑", "Back, forward, enclosing folder"), ("⇧⌘H D O L A I", "Home, Desktop, Documents, Downloads, Applications, iCloud"), ("Type letters", "Jump to a name"), ("↩ / double-click", "Open"), ("Space", "Quick Look; the arrows step through files")]),
+ ("Windows and views", [("⌘1 / ⌘2", "List / grid"), ("⌘I", "Info panel, with folder sizes"), ("⌘T", "New tab"), ("⌥⌘↓ / ⌘-double-click", "Open folder in a new tab"), ("⌘D", "Split view: two folders side by side"), ("Tab · F5 · F6", "In split view: switch pane, copy or move the selection to the other pane"), ("⌃⌘S", "Save this window’s tabs and panes as a workspace"), ("⌃1 … ⌃9", "Reopen a workspace"), ("⇧⌘.", "Show hidden files")]),
+ ("Files", [("⇧⌘N", "New folder"), ("⌘R", "Rename, right where the name is (↩ keeps it, esc cancels)"), ("⌘⌫ then ⌘Z", "Trash, undo"), ("⌘C / ⌘V", "Copy / paste files"), ("⌥⌘C", "Copy path"), ("⌃⌘T", "Pin folder to the sidebar (or drag it there)"), ("⌥⌘T", "Open Terminal here")]),
+]
+tables = "".join(f'<h2>{h}</h2><div class="table"><table><tbody>' + "".join(f'<tr><td>{kbd(k)}</td><td>{v}</td></tr>' for k, v in r) + '</tbody></table></div>' for h, r in rows)
+
+page("docs/shortcuts.html", "Keyboard shortcuts — Bindle", "Every keyboard shortcut in Bindle, the simpler Finder for macOS.", f'''
+<div class="wrap doc">
+  {tabs("shortcuts")}
+  <h1>Keyboard <em class="it">shortcuts</em></h1>
+  <p class="lede">Bindle works well with a mouse and even better without one. The menus show these too.</p>
+  {tables}
+  <div class="note">{FACE}<p><kbd>⌃⇧Space</kbd> needs Bindle running: turn on <strong>Bindle › Open at Login</strong>. Change the shortcut under <strong>Bindle › Search From Any App</strong> (<kbd>⇧⌘Space</kbd> is taken by Spotlight).</p></div>
+</div>''', "docs")
+
+page("docs/search.html", "Search — Bindle", "How Bindle's plain-English search works: every disk, instant, with chips for what it understood.", f'''
+<div class="wrap doc">
+  {tabs("search")}
+  <h1>Search like <em class="it">you talk.</em></h1>
+  <p class="lede">Press <kbd>⌘K</kbd> in Bindle, or <kbd>⌃⇧Space</kbd> from any app, and type what you’re looking for in plain English.</p>
+  <h2>Every disk, instantly</h2>
+  <p>Bindle asks the Spotlight index that macOS already keeps for every disk. There’s nothing to index and nothing running in the background, so results arrive as you type.</p>
+  <h2>What it understands</h2>
+  <p>Mix any of these in one sentence. Each part Bindle understood shows up as a chip under the field; click its × to drop it.</p>
+  <div class="table"><table><thead><tr><th>Part</th><th>You can type</th></tr></thead><tbody>
+    <tr><td>Kind</td><td><code>pdfs</code> <code>photos</code> <code>screenshots</code> <code>videos</code> <code>songs</code> <code>apps</code> <code>folders</code> <code>spreadsheets</code> <code>presentations</code> <code>archives</code>, or an extension like <code>xlsx</code></td></tr>
+    <tr><td>When</td><td><code>today</code> <code>yesterday</code> <code>recent</code> <code>this week</code> <code>last month</code> <code>last 3 days</code> <code>since march</code> <code>in 2024</code> <code>before june</code> <code>older than 6 months</code></td></tr>
+    <tr><td>Size</td><td><code>big</code> (over 100 MB), <code>over 5 mb</code>, <code>bigger than 1 gb</code>, <code>smaller than 200 kb</code></td></tr>
+    <tr><td>Where</td><td><code>in downloads</code> <code>in my documents folder</code> <code>on the t9 drive</code></td></tr>
+    <tr><td>Words</td><td>Anything else is matched against names: <code>invoice</code>, <code>lisbon</code></td></tr>
+  </tbody></table></div>
+  <div class="chips"><span class="chip"><i>›</i>pdfs from last week over 5 mb in downloads</span><span class="chip"><i>›</i>big videos</span><span class="chip"><i>›</i>invoice xlsx since march</span></div>
+  <h2>Filters and scope</h2>
+  <p>The row under the field narrows to Folders, Images, PDFs, Video, Audio or Apps. <strong>This folder</strong> keeps the search inside the folder you’re in, and <strong>Contents</strong> looks inside files as well as at their names.</p>
+  <h2>Jump to a path</h2>
+  <p>Start with <code>/</code> or <code>~</code> to type a path, like <code>~/Documents/Taxes</code>, and press <kbd>↩</kbd> to go there.</p>
+  <h2>With a result selected</h2>
+  <div class="table"><table><tbody>
+    <tr><td><kbd>↩</kbd></td><td>Open it</td></tr>
+    <tr><td><kbd>⌘↩</kbd></td><td>Show it in its folder</td></tr>
+    <tr><td><kbd>⌘Y</kbd></td><td>Preview it</td></tr>
+    <tr><td><kbd>esc</kbd></td><td>Close search, and go back to the app you came from</td></tr>
+  </tbody></table></div>
+</div>''', "docs")
+
+page("docs/clean-up.html", "Clean Up — Bindle", "How Bindle's Clean Up finds duplicates, old installers, screenshots and stale downloads, and how it keeps everything recoverable.", f'''
+<div class="wrap doc">
+  {tabs("cleanup")}
+  <h1>Clean <em class="it">Up</em></h1>
+  <p class="lede">Press <kbd>⇧⌘K</kbd>, or click Clean Up in the sidebar. Bindle has a look around and shows what it found as cards you can act on.</p>
+  <h2>What it looks for</h2>
+  <div class="table"><table><tbody>
+    <tr><td>Duplicates</td><td>Byte-for-byte identical files (100 KB and up), not just files with the same name. The first copy in each set is kept. <span class="who safe" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px">Safe</span></td></tr>
+    <tr><td>Installers</td><td>Disk images and installer packages in Downloads (<code>.dmg</code>, <code>.pkg</code>, <code>.iso</code>). Once the app is installed they aren’t needed. <span class="who safe" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px">Safe</span></td></tr>
+    <tr><td>Old screenshots</td><td>Screenshots on your Desktop or in Downloads that are more than a month old. <span class="who call" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px">Your call</span></td></tr>
+    <tr><td>Old downloads</td><td>Files that have sat in Downloads for over three months. <span class="who call" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px">Your call</span></td></tr>
+    <tr><td>Large, untouched files</td><td>Files over 500 MB that haven’t changed in six months. <span class="who call" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px">Your call</span></td></tr>
+  </tbody></table></div>
+  <h2>Safe and your call</h2>
+  <p><strong>Green cards are safe</strong> and come with everything ticked. <strong>Orange cards are your call</strong> and start empty, so nothing on them goes unless you tick it. The last copy of a duplicate is never removed, even if it also shows up on another card.</p>
+  <h2>Nothing is lost</h2>
+  <div class="note">{FACE}<p>Clean Up moves files to the Trash, never deletes them outright. The toast that confirms it has an Undo, and <kbd>⌘Z</kbd> works too.</p></div>
+</div>''', "docs")
+
+
+# ---------- Docs overview ----------
+toc = [("start", "Get started"), ("window", "The window"), ("home", "Home"), ("files", "Working with files"), ("copies", "Copies and moves"),
+       ("split", "Split view and tabs"), ("workspaces", "Workspaces"), ("look", "Light and dark")]
+toc_html = '<nav class="toc" aria-label="On this page"><span>On this page</span>' + "".join(f'<a href="#{i}">{l}</a>' for i, l in toc) + "</nav>"
+guides = [("search.html", 205, "Search", "Plain English, filters, paths, every disk."),
+          ("clean-up.html", 140, "Clean Up", "What it finds, what’s safe, how Undo works."),
+          ("shortcuts.html", 28, "Shortcuts", "Every key, in one place.")]
+guide_cards = "".join(f'<a class="card guide" href="{h}">{folder(hue)}<h3>{t}</h3><p>{d}</p></a>' for h, hue, t, d in guides)
+
+page("docs/index.html", "Docs — Bindle", "How to install and use Bindle, the simpler Finder for macOS: the window, Home, files, copies, split view, workspaces and appearance.", f'''
+<div class="wrap doc doc-wide">
+  {tabs("docs")}
+  <h1>Bindle, from the start.</h1>
+  <p class="lede">Everything Bindle does, one page at a time. New here? Start with <a href="#start">Get started</a>.</p>
+  <div class="guides">{guide_cards}</div>
+  <div class="doc-grid">
+  {toc_html}
+  <div class="doc-body">
+  <h2 id="start">Get started</h2>
+  <p>Bindle is a small Swift package for macOS 15 or later. Build it with <code>./build.sh run</code> from its folder; that builds Bindle.app right there and opens it. Move Bindle.app to Applications if you like.</p>
+  <p>Then turn on <strong>Bindle › Open at Login</strong>. Bindle has to be running for <kbd>⌃⇧Space</kbd> to work from other apps.</p>
+
+  <h2 id="window">The window</h2>
+  <p>The <strong>sidebar</strong> holds Home, Clean Up, your Places (your home folder, Desktop, Documents, Downloads, Applications and iCloud Drive), anything you’ve pinned, and your disks with how full they are. Pin a folder with <kbd>⌃⌘T</kbd> or by dragging it onto the sidebar.</p>
+  <p>Each folder opens with a big header that says what’s in it and when it changed, like “6 files and 4 folders, updated just now”. Switch between list and grid with <kbd>⌘1</kbd> and <kbd>⌘2</kbd>. The kind and size of every file sit under its name.</p>
+  <p><kbd>⌘I</kbd> opens the info panel, which also works out folder sizes. <kbd>Space</kbd> opens Quick Look, and the arrow keys step through files while it’s open.</p>
+
+  <h2 id="home">Home</h2>
+  <p>New windows open on Home: a greeting, one search for everything, the files you had open lately, your main places, free space and Clean Up.</p>
+
+  <h2 id="files">Working with files</h2>
+  <ul>
+    <li><strong>New folder:</strong> <kbd>⇧⌘N</kbd>. <strong>Rename:</strong> <kbd>⌘R</kbd>, right where the name is. <kbd>↩</kbd> keeps it, <kbd>esc</kbd> cancels.</li>
+    <li><strong>Trash:</strong> <kbd>⌘⌫</kbd>, and <kbd>⌘Z</kbd> brings it back.</li>
+    <li><strong>Copy and paste files</strong> with <kbd>⌘C</kbd> and <kbd>⌘V</kbd>. <kbd>⌥⌘C</kbd> copies the path instead.</li>
+    <li><strong>Drag and drop:</strong> drop files into a window, or onto a folder in it or in the sidebar. The folder’s flap opens to take them. Dropping moves on the same disk and copies across disks; hold <kbd>⌥</kbd> to copy. A folder can’t be dropped into itself.</li>
+    <li><strong>Terminal here:</strong> <kbd>⌥⌘T</kbd>. <strong>Hidden files:</strong> <kbd>⇧⌘.</kbd></li>
+  </ul>
+
+  <h2 id="copies">Copies and moves</h2>
+  <p>Big copies and moves show a progress bar with the time left and a Stop button. A stopped or failed copy leaves nothing half-written, and a move never deletes an original until all of it has arrived. Moves on the same disk are instant.</p>
+
+  <h2 id="split">Split view and tabs</h2>
+  <p><kbd>⌘D</kbd> shows two folders side by side. <kbd>Tab</kbd> switches pane, <kbd>F5</kbd> copies the selection to the other pane and <kbd>F6</kbd> moves it. <kbd>⌘T</kbd> opens a new tab; <kbd>⌥⌘↓</kbd> or <kbd>⌘</kbd>-double-click opens a folder in one.</p>
+
+  <h2 id="workspaces">Workspaces</h2>
+  <p><kbd>⌃⌘S</kbd> saves the window’s tabs and split panes as a workspace. Reopen one from the Workspaces menu, or with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>.</p>
+
+  <h2 id="look">Light and dark</h2>
+  <p>Bindle follows your Mac by default. Pick Light or Dark with the moon in the bottom of the sidebar, or under <strong>View › Appearance</strong>.</p>
+  </div>
+  </div>
+</div>''', "docs")
+
+# ---------- Q&A ----------
+faq = [
+ ("What is Bindle?", "A simpler, faster file browser for macOS, written in native SwiftUI with no dependencies. It opens on Home, searches every disk in plain English, and keeps the numbers you want right under each name."),
+ ("Does it replace Finder?", "No. Bindle is an app like any other, and Finder keeps running alongside it (macOS needs it for the desktop and the Trash). Use Bindle for browsing and searching, and Finder whenever you like."),
+ ("Which Macs does it run on?", "Any Mac on macOS 15 or later."),
+ ("What does it cost?", "Nothing. You build it yourself from the source with one command; see <a href=\"index.html#get\">how to build it</a>."),
+ ("Does Bindle build its own search index?", "No. It asks the Spotlight index that macOS already keeps for every disk, so there’s nothing to index and nothing running in the background. Results arrive as you type."),
+ ("Search finds nothing on one of my disks. Why?", "Bindle can only find what Spotlight has indexed. If a disk is excluded from Spotlight, or still being indexed, its files won’t show up yet. Check <strong>System Settings › Spotlight</strong>."),
+ ("Does Bindle send anything over the internet?", "No. There’s no account, no analytics and no network code in the app."),
+ ("Can Clean Up delete something I need?", "It only ever moves files to the Trash, and the toast that confirms it has an Undo (so does <kbd>⌘Z</kbd>). Only the safe cards, exact duplicates and installers, come ticked; everything else waits for you. The last copy of a duplicate is never touched."),
+ ("What happens if a copy stops halfway?", "Nothing is left half-written. A move never deletes an original until all of it has arrived at the new place."),
+ ("How do I open Bindle from another app?", "Press <kbd>⌃⇧Space</kbd>. Bindle has to be running, so turn on <strong>Bindle › Open at Login</strong>. You can change the shortcut under <strong>Bindle › Search From Any App</strong>; <kbd>⇧⌘Space</kbd> is taken by Spotlight."),
+ ("How do I switch between light and dark?", "Click the moon at the bottom of the sidebar, or choose <strong>View › Appearance</strong>. By default Bindle follows your Mac."),
+ ("Where’s the full list of shortcuts?", "On the <a href=\"docs/shortcuts.html\">Shortcuts</a> page."),
+]
+faq_html = "".join(f'<details class="qa" data-reveal style="--d:{min(i,6)*0.04:.2f}s"><summary>{q}<span class="pm" aria-hidden="true"></span></summary><div class="a"><p>{a}</p></div></details>' for i, (q, a) in enumerate(faq))
+page("faq.html", "Q&A — Bindle", "Answers to common questions about Bindle, the simpler Finder for macOS.", f'''
+<div class="wrap doc">
+  <div class="eyebrow">Q&amp;A</div>
+  <h1>Questions, answered.</h1>
+  <p class="lede">The things people ask first. Something missing? The <a href="docs/index.html">docs</a> go deeper.</p>
+  <div class="faq">{faq_html}</div>
+</div>''', "faq")
+
+# ---------- Changelog ----------
+release = [
+ ("New", "Home: a greeting, one search for everything, the files you had open, your main places, free space and Clean Up."),
+ ("New", "Plain-English search across every disk, built on Spotlight, with chips for what it understood."),
+ ("New", "<kbd>⌃⇧Space</kbd> brings Bindle forward with search open from any app."),
+ ("New", "Clean Up finds exact duplicates, old installers, screenshots, stale downloads and large untouched files."),
+ ("New", "Split view with <kbd>F5</kbd> to copy and <kbd>F6</kbd> to move to the other pane."),
+ ("New", "Workspaces save a window’s tabs and panes; reopen them with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>."),
+ ("New", "Copies and moves with progress, time left and Stop, and nothing left half-written."),
+ ("New", "The Paper look: warm paper by day, espresso by night, a colour for every folder, and Bindle’s folder face."),
+]
+rel_html = "".join(f'<li><span class="badge">{k}</span><span>{v}</span></li>' for k, v in release)
+page("changelog.html", "Changelog — Bindle", "What's new in Bindle, the simpler Finder for macOS.", f'''
+<div class="wrap doc">
+  <div class="eyebrow">Changelog</div>
+  <h1>What’s new.</h1>
+  <p class="lede">Every version of Bindle, newest first.</p>
+  <div class="releases">
+    <article class="release" data-reveal>
+      <div class="rel-meta"><span class="ver">0.1</span><time datetime="2026-12">December 2026</time></div>
+      <div class="rel-body"><h2>The first version</h2><p>Bindle’s first build: a Finder you want to open.</p><ul class="changes">{rel_html}</ul></div>
+    </article>
+  </div>
+</div>''', "changelog")
+print("ok")
