@@ -1,0 +1,11 @@
+# Build output
+.build/
+*.app/
+# Local tool state
+.gstack/
+.claude/
+.swiftpm/
+# macOS
+.DS_Store
+# Design captures of the real Mac (personal photos, disk names): kept local
+Design/shots/
