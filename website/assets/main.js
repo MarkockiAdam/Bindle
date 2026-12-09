@@ -174,6 +174,13 @@
   if (toc.length) { addEventListener("scroll", spy, { passive: true }); spy(); }
 
   // ---- Copy buttons.
+  // After a click the meta line hands over to "what next": the download itself is the browser's.
+  var dl = document.getElementById("download"), next = document.querySelector(".dl-next");
+  if (dl && next) dl.addEventListener("click", function () {
+    next.hidden = false;
+    requestAnimationFrame(function () { next.classList.add("on"); });
+  });
+
   document.querySelectorAll(".copybtn").forEach(function (b) {
     b.addEventListener("click", function () {
       var text = b.parentElement.querySelector("code").textContent;

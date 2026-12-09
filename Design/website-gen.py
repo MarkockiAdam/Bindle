@@ -105,9 +105,10 @@ index = f'''
     <h1 data-reveal style="--d:.06s" aria-label="Meet your new Finder: Bindle.">Meet your new <span class="strike">Finder</span><span class="l2"><span class="one">{FACE}<em class="it">Bindle.</em></span></span></h1>
     <p class="lede" data-reveal style="--d:.14s">A simpler, faster file browser for your Mac. Warm paper by day, espresso by night, one search for every disk, and a little folder that tells you what just happened.</p>
     <div class="actions" data-reveal style="--d:.2s">
-      <a class="btn primary" href="https://github.com/MarkockiAdam/Bindle/archive/refs/heads/main.zip">Download Bindle <span class="arrow down" aria-hidden="true">↓</span></a>
+      <a class="btn primary" id="download" href="https://github.com/MarkockiAdam/Bindle/releases/latest/download/Bindle.zip" download>Download for Mac <span class="arrow down" aria-hidden="true">↓</span></a>
     </div>
-    <div class="meta" data-reveal style="--d:.26s"><span>macOS 15 or later</span><span>Native SwiftUI</span><span>No subscription, no tracking</span></div>
+    <div class="meta" data-reveal style="--d:.26s"><span>Version 0.1 · 2.5 MB</span><span>macOS 15 or later</span><span>Apple silicon and Intel</span></div>
+    <p class="dl-next" role="status" hidden>Downloading Bindle… Next, open <b>Bindle.zip</b> and drag Bindle to Applications. <a href="#get">How to install →</a></p>
     <div class="stage">
       <div class="window" data-tilt="26" data-from=".84">{pair("grid", "Bindle showing a folder called Studio as a grid of coloured folders", True)}</div>
     </div>
@@ -206,14 +207,15 @@ index = f'''
   <div class="get">
     <div class="copy">
       <div class="eyebrow" data-reveal>Get Bindle</div>
-      <h2 data-reveal style="--d:.05s">Build it in <em class="it">a minute.</em></h2>
-      <p data-reveal style="--d:.1s">Bindle is a small Swift package with no dependencies. All you need is a Mac on macOS 15 or later and Apple’s command line tools.</p>
+      <h2 data-reveal style="--d:.05s">Install it in <em class="it">a minute.</em></h2>
+      <p data-reveal style="--d:.1s">One small app for macOS 15 or later, native on Apple silicon and Intel. Nothing else to install.</p>
+      <p class="src" data-reveal style="--d:.14s">Prefer to build it yourself? <a href="https://github.com/MarkockiAdam/Bindle">The source is on GitHub</a>; <code>./build.sh run</code> does the rest.</p>
     </div>
     <div class="steps" data-reveal style="--d:.1s">
-      <div class="step"><div><strong>Install the command line tools</strong><p>Skip this if you already have Xcode.</p><pre><code>xcode-select --install</code><button class="copybtn" type="button">Copy</button></pre></div></div>
-      <div class="step"><div><strong>Get the source</strong><p>Use the Download button at the top, unzip it, and open the <code>Bindle-main</code> folder in Terminal.</p></div></div>
-      <div class="step"><div><strong>Build and open</strong><p>Builds Bindle.app right there and opens it.</p><pre><code>./build.sh run</code><button class="copybtn" type="button">Copy</button></pre></div></div>
-      <div class="step"><div><strong>Make it yours</strong><p>Move Bindle.app to Applications and turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
+      <div class="step"><div><strong>Download</strong><p>Use <a href="#top">Download for Mac</a> at the top. Bindle.zip lands in your Downloads.</p></div></div>
+      <div class="step"><div><strong>Move it to Applications</strong><p>Open Bindle.zip, then drag Bindle into your Applications folder.</p></div></div>
+      <div class="step"><div><strong>Open it the first time</strong><p>macOS asks once about apps from outside the App Store. Open Bindle, choose <strong>Done</strong>, then click <strong>Open Anyway</strong> in System Settings › Privacy &amp; Security.</p></div></div>
+      <div class="step"><div><strong>Make it yours</strong><p>Turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
     </div>
   </div>
 </div></section>
@@ -367,7 +369,7 @@ faq = [
  ("What is Bindle?", "A simpler, faster file browser for macOS, written in native SwiftUI with no dependencies. It opens on Home, searches every disk in plain English, and keeps the numbers you want right under each name."),
  ("Does it replace Finder?", "No. Bindle is an app like any other, and Finder keeps running alongside it (macOS needs it for the desktop and the Trash). Use Bindle for browsing and searching, and Finder whenever you like."),
  ("Which Macs does it run on?", "Any Mac on macOS 15 or later."),
- ("What does it cost?", "Nothing. You build it yourself from the source with one command; see <a href=\"index.html#get\">how to build it</a>."),
+ ("What does it cost?", "Nothing. <a href=\"index.html#get\">Download it</a> and it’s yours, or build it from the source on GitHub."),
  ("Does Bindle build its own search index?", "No. It asks the Spotlight index that macOS already keeps for every disk, so there’s nothing to index and nothing running in the background. Results arrive as you type."),
  ("Search finds nothing on one of my disks. Why?", "Bindle can only find what Spotlight has indexed. If a disk is excluded from Spotlight, or still being indexed, its files won’t show up yet. Check <strong>System Settings › Spotlight</strong>."),
  ("Does Bindle send anything over the internet?", "No. There’s no account, no analytics and no network code in the app."),

@@ -415,3 +415,11 @@ td:first-child { white-space: nowrap; width: 1%; padding-right: 28px; color: var
 }
 :root[data-theme="dark"] .only-dark { display: block !important; }
 :root[data-theme="dark"] .only-light { display: none !important; }
+
+/* The download: one button, and a quiet line that says what happens next. */
+.dl-next { margin: 14px auto 0; max-width: 460px; color: var(--ink-2); font-size: 14px; line-height: 1.5;
+  opacity: 0; transform: translateY(-4px); transition: opacity .24s var(--out), transform .24s var(--out); }
+.dl-next.on { opacity: 1; transform: none; }
+.dl-next a { color: var(--accent); white-space: nowrap; }
+.get .src { margin-top: 14px; color: var(--ink-3); font-size: 14px; }
+.get .src a { color: var(--accent); }
