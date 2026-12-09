@@ -26,6 +26,15 @@ if [ "$1" = release ]; then
   [ -n "$ID" ] || { echo "No Developer ID Application certificate"; exit 1; }
   codesign -s "$ID" --force --options runtime --timestamp "$APP"
   rm -f Bindle.zip && ditto -c -k --keepParent "$APP" Bindle.zip
+  # Notarize when the credentials are saved (once: xcrun notarytool store-credentials bindle-notary ...),
+  # then staple the ticket so Bindle opens without a warning, even offline.
+  if xcrun notarytool history --keychain-profile bindle-notary >/dev/null 2>&1; then
+    xcrun notarytool submit Bindle.zip --keychain-profile bindle-notary --wait
+    xcrun stapler staple "$APP"
+    rm -f Bindle.zip && ditto -c -k --keepParent "$APP" Bindle.zip
+  else
+    echo "Not notarized: no bindle-notary credentials saved"
+  fi
   echo "Built Bindle.zip"
   exit 0
 fi

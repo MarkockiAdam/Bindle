@@ -214,7 +214,7 @@ index = f'''
     <div class="steps" data-reveal style="--d:.1s">
       <div class="step"><div><strong>Download</strong><p>Use <a href="#top">Download for Mac</a> at the top. Bindle.zip lands in your Downloads.</p></div></div>
       <div class="step"><div><strong>Move it to Applications</strong><p>Open Bindle.zip, then drag Bindle into your Applications folder.</p></div></div>
-      <div class="step"><div><strong>Open it the first time</strong><p>macOS asks once about apps from outside the App Store. Open Bindle, choose <strong>Done</strong>, then click <strong>Open Anyway</strong> in System Settings › Privacy &amp; Security.</p></div></div>
+      <div class="step"><div><strong>Open it</strong><p>Bindle is notarized by Apple, so it opens like any other app. macOS just checks once that you meant to open something you downloaded.</p></div></div>
       <div class="step"><div><strong>Make it yours</strong><p>Turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
     </div>
   </div>
