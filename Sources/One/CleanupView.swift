@@ -49,7 +49,7 @@ struct CleanupView: View {
         .tint(Color.accentColor)
         .task(id: hereOnly) { model.scan(roots) }
         .onDisappear { model.cancel() }
-        .animation(.easeOut(duration: 0.2), value: model.findings)
+        .animation(Motion.calm(0.4), value: model.findings)
     }
 
     private var header: some View {

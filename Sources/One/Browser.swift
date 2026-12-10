@@ -210,7 +210,7 @@ enum Pins {
                 // A download or a big copy fires hundreds of events: reload once things settle,
                 // and let changes made elsewhere ease into place instead of jumping.
                 let work = DispatchWorkItem { [weak self] in
-                    MainActor.assumeIsolated { withAnimation(.spring(duration: 0.3, bounce: 0.1)) { self?.load() } }
+                    MainActor.assumeIsolated { withAnimation(Motion.settle) { self?.load() } }
                 }
                 self.reloadSoon = work
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
@@ -297,7 +297,7 @@ enum Pins {
         let folder = uniqueURL(url.appendingPathComponent("untitled folder"))
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
-            withAnimation(.spring(duration: 0.3, bounce: 0.1)) { load() }
+            withAnimation(Motion.settle) { load() }
             let made = items.first { $0.url.path == folder.path }?.url ?? folder   // the listed URL, so the row can match it
             selection = [made]
             renaming = made
@@ -320,7 +320,7 @@ enum Pins {
                 do { try FileManager.default.moveItem(at: dest, to: target) }
                 catch { browser.toast = Toast(text: "Couldn\u{2019}t undo the rename: \(error.localizedDescription)") }
             }
-            withAnimation(.spring(duration: 0.3, bounce: 0.1)) { load() }   // a renamed item slides to its new place
+            withAnimation(Motion.settle) { load() }   // a renamed item slides to its new place
             selection = Set(items.filter { $0.url.path == dest.path }.map(\.url))
         } catch { toast = Toast(text: error.localizedDescription) }
     }

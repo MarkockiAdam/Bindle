@@ -167,7 +167,7 @@ struct WelcomeOverlay: ViewModifier {
             .overlay {
                 if Welcome.shared.showing, let window, Welcome.shared.host === window { Onboarding().transition(.opacity) }
             }
-            .animation(.easeOut(duration: 0.25), value: Welcome.shared.showing)
+            .animation(Motion.calm(0.5), value: Welcome.shared.showing)
     }
 }
 
@@ -212,13 +212,13 @@ struct Onboarding: View {
     /// Pages slide the way you're going. Onboarding is seen once, so it may move more than daily actions do.
     private var transition: AnyTransition {
         if reduceMotion { return .opacity }
-        return .asymmetric(insertion: .opacity.combined(with: .offset(x: forward ? 28 : -28)),
-                           removal: .opacity.combined(with: .offset(x: forward ? -28 : 28)))
+        return .asymmetric(insertion: .opacity.combined(with: .offset(x: forward ? 20 : -20)),
+                           removal: .opacity.combined(with: .offset(x: forward ? -20 : 20)))
     }
 
     private func go(_ to: Int) {
         forward = to > page
-        withAnimation(.easeOut(duration: 0.3)) { page = to }
+        withAnimation(Motion.calm(0.55)) { page = to }
     }
 
     @ViewBuilder private var content: some View {
@@ -239,7 +239,7 @@ struct Onboarding: View {
                         .frame(width: i == page ? 18 : 6, height: 6)
                 }
             }
-            .animation(.easeOut(duration: 0.25), value: page)
+            .animation(.spring(duration: 0.5, bounce: 0), value: page)
             .accessibilityElement().accessibilityLabel("Page \(page + 1) of \(last + 1)")
             Spacer()
             if page > 0 { Button("Back") { go(page - 1) }.buttonStyle(QuietStyle()) }
@@ -287,7 +287,7 @@ private struct Stagger: ViewModifier {
         content
             .opacity(shown ? 1 : 0)
             .offset(y: shown || reduceMotion ? 0 : 10)
-            .onAppear { withAnimation(.easeOut(duration: 0.35).delay(0.08 + Double(index) * 0.06)) { shown = true } }
+            .onAppear { withAnimation(Motion.calm(0.7).delay(0.12 + Double(index) * 0.08)) { shown = true } }
     }
 }
 
@@ -409,7 +409,7 @@ private struct Permissions: View {
             if status == true {
                 Label("Allowed", systemImage: "checkmark.circle.fill").labelStyle(.titleAndIcon)
                     .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Paper.positive)
-                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else if status == false {
                 HStack(spacing: 8) {
                     Text("Not allowed").font(.system(size: 12.5, weight: .medium)).foregroundStyle(Paper.warning)
@@ -421,7 +421,7 @@ private struct Permissions: View {
         }
         .padding(14)
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .animation(.easeOut(duration: 0.2), value: status)
+        .animation(Motion.calm(0.4), value: status)
     }
 }
 

@@ -134,7 +134,7 @@ private struct Rise: ViewModifier {
             .opacity(shown ? 1 : 0)
             .offset(y: shown || reduceMotion ? 0 : 12)
             .onAppear {
-                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.5).delay(Double(index) * 0.05)) { shown = true }
+                withAnimation(Motion.calm(0.75).delay(Double(index) * 0.07)) { shown = true }
             }
     }
 }
@@ -159,7 +159,7 @@ private struct RecentCard: View {
         }
         .buttonStyle(PressStyle())
         .onHover { hovering = $0 }
-        .animation(.spring(duration: 0.25, bounce: 0.15), value: hovering)
+        .animation(Motion.hover, value: hovering)
         .help(hit.url.deletingLastPathComponent().friendlyPath)
         .contextMenu {
             Button("Open") { NSWorkspace.shared.open(hit.url) }
@@ -204,7 +204,7 @@ private struct Shelf: View {
         }
         .buttonStyle(PressStyle())
         .onHover { hovering = $0 }
-        .animation(.spring(duration: 0.3, bounce: 0.15), value: hovering)
+        .animation(.spring(duration: 0.5, bounce: 0.05), value: hovering)
         .task(id: Welcome.shared.ready) {
             guard Welcome.shared.ready || !Welcome.isProtected(place.url) else { return }   // asked on the permissions page
             let keys: [URLResourceKey] = [.contentModificationDateKey, .isDirectoryKey]

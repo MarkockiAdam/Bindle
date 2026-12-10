@@ -55,7 +55,7 @@ struct Segmented<Value: Hashable>: View {
         }
         .padding(2)
         .background(Paper.line, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .animation(.easeOut(duration: 0.2), value: selection)
+        .animation(.spring(duration: 0.4, bounce: 0), value: selection)
         .fixedSize()
     }
 }
@@ -78,7 +78,7 @@ struct QuietStyle: ButtonStyle {
                 .opacity(enabled ? 1 : 0.4)
                 .contentShape(Rectangle())
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+                .animation(Motion.press, value: configuration.isPressed)
         }
     }
 }
@@ -102,7 +102,7 @@ struct PaperCheck: ToggleStyle {
                     }
                     .frame(width: 16, height: 16)
                     .opacity(enabled ? 1 : 0.4)
-                    .animation(.spring(duration: 0.2, bounce: 0.3), value: on)
+                    .animation(.spring(duration: 0.3, bounce: 0.12), value: on)
             }
             .buttonStyle(PressStyle())
             .accessibilityValue(on ? "On" : "Off")

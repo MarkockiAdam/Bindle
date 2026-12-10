@@ -210,7 +210,7 @@ private struct FileRow: View {
                     in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovering)   // only the hover fades; selecting stays instant
+        .animation(.easeOut(duration: 0.18), value: hovering)   // only the hover fades; selecting stays instant
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
 
@@ -250,7 +250,7 @@ private struct Detail: View {
     var body: some View {
         Text(item.isFolder ? count.map { plural($0) } ?? " " : item.kind)
             .lineLimit(1)
-            .animation(.easeOut(duration: 0.15), value: count)
+            .animation(Motion.calm(0.35), value: count)
             .task(id: item) {   // the whole item, so a folder that just took a drop recounts
                 guard item.isFolder else { return }
                 let path = item.url.path   // read off the main thread: a slow disk must never stall scrolling
@@ -351,7 +351,7 @@ private struct Tile: View {
                 .modifier(Gulp(trigger: drops))
                 .frame(width: 76, height: 70)
                 .offset(y: item.isFolder && hovering && !over ? -2 : 0)
-                .animation(.spring(duration: 0.25, bounce: 0.2), value: hovering)
+                .animation(Motion.hover, value: hovering)
             Group {
                 if browser.renaming == item.url { NameField(browser: browser, url: item.url) }
                 else {
@@ -370,7 +370,7 @@ private struct Tile: View {
                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovering)   // only the hover fades; selecting stays instant
+        .animation(.easeOut(duration: 0.18), value: hovering)   // only the hover fades; selecting stays instant
 
         if item.isFolder {
             tile.dropDestination(for: URL.self) { urls, _ in
@@ -421,7 +421,7 @@ struct Thumb: View {
             }
         }
         .frame(width: side, height: side)
-        .animation(.easeOut(duration: 0.2), value: thumbnail == nil)
+        .animation(Motion.calm(0.4), value: thumbnail == nil)
         .task(id: url) {
             made = nil
             let key = Thumbs.key(url, side)

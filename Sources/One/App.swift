@@ -329,7 +329,7 @@ struct RootView: View {
             if b.home { HomeView(browser: b).transition(.opacity) }
             else { FolderView(browser: b, pane: side, focus: $focus).transition(.opacity) }
         }
-        .animation(.easeOut(duration: 0.2), value: b.home)
+        .animation(Motion.calm(0.35), value: b.home)
     }
 
     /// Hands the browsers their window-level actions. Runs again on reappear, since onDisappear unhooks them.
@@ -400,8 +400,8 @@ struct RootView: View {
                     }
             }
         }
-        .animation(.spring(duration: 0.32, bounce: 0.12), value: toaster.toast?.id)
-        .animation(.spring(duration: 0.32, bounce: 0.12), value: worker?.job != nil)
+        .animation(Motion.settle, value: toaster.toast?.id)
+        .animation(Motion.settle, value: worker?.job != nil)
     }
 }
 
@@ -469,7 +469,7 @@ struct InkStyle: ButtonStyle {
                 .opacity(enabled ? 1 : 0.35)
                 .contentShape(Rectangle())
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+                .animation(Motion.press, value: configuration.isPressed)
         }
     }
 }
@@ -480,6 +480,6 @@ struct PressStyle: ButtonStyle {
         configuration.label
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .animation(Motion.press, value: configuration.isPressed)
     }
 }

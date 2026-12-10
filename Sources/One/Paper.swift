@@ -110,9 +110,23 @@ struct FolderIcon: View {
                 .position(x: 10 * u, y: 10.75 * u)
         }
         .frame(width: size, height: 16 * u)
-        .animation(.spring(duration: 0.3, bounce: 0.2), value: open)
+        .animation(.spring(duration: 0.45, bounce: 0.08), value: open)
         .accessibilityHidden(true)
     }
+}
+
+/// Bindle's motion, in one place. Calm, with no bounce: things arrive quickly and take their time to settle.
+/// What you do hundreds of times a day (going into a folder, selecting, pressing, the palette) stays instant
+/// or nearly; only the occasional and the decorative get the long, soft curves.
+enum Motion {
+    /// Ease-out with a long tail: arrivals, fades, things that appear.
+    static func calm(_ duration: Double = 0.45) -> Animation { .timingCurve(0.22, 1, 0.36, 1, duration: duration) }
+    /// Things that move on screen, list rows to new places, toasts: a critically damped spring, interruptible.
+    static let settle = Animation.spring(duration: 0.5, bounce: 0)
+    /// Hover: soft, short, never in the way.
+    static let hover = Animation.spring(duration: 0.35, bounce: 0)
+    /// Press feedback stays quick: the interface hears the click.
+    static let press = Animation.easeOut(duration: 0.12)
 }
 
 /// The little bounce a folder does when something lands in it. Bump `trigger` to play it.
@@ -124,8 +138,8 @@ struct Gulp: ViewModifier {
         content.keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
             view.scaleEffect(reduceMotion ? 1 : scale)
         } keyframes: { _ in
-            CubicKeyframe(1.22, duration: 0.1)
-            SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+            CubicKeyframe(1.16, duration: 0.14)
+            SpringKeyframe(1, duration: 0.55, spring: .init(duration: 0.55, bounce: 0.2))
         }
     }
 }
