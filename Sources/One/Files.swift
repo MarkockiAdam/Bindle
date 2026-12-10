@@ -15,7 +15,11 @@ struct FolderView: View {
                     Note(mood: .puzzled, title: "Bindle can\u{2019}t open this folder", text: error)
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 } else if browser.items.isEmpty {
-                    Note(mood: .calm, title: "Nothing here yet", text: "Drop files here, or press \u{21E7}\u{2318}N for a new folder.")
+                    VStack(spacing: 0) {
+                        Note(mood: .calm, title: "Nothing here yet", text: "Drop files here, or make a folder with \u{21E7}\u{2318}N.")
+                        Button { browser.newFolder() } label: { Label("New Folder", systemImage: "folder.badge.plus") }
+                            .buttonStyle(QuietStyle()).focusable(false).padding(.top, -40)
+                    }
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))   // the last file leaving eases this in
                 } else if browser.mode == .list {
                     FileList(browser: browser).focused(focus, equals: pane)
@@ -87,6 +91,13 @@ struct FolderHeader: View {
                     Text(summary).font(.system(size: 13.5)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
                 }
                 Spacer(minLength: 12)
+                Button { browser.newFolder() } label: {
+                    Label("New Folder", systemImage: "folder.badge.plus").font(.system(size: 12.5))
+                }
+                .buttonStyle(QuietStyle(small: true))
+                .focusable(false)
+                .help("New Folder  \u{21E7}\u{2318}N")
+                .alignmentGuide(VerticalAlignment.center) { $0[.bottom] - 4 }
                 if !browser.items.isEmpty {
                     Menu { SortMenu(browser: browser) } label: {
                         HStack(spacing: 4) {
@@ -158,6 +169,7 @@ struct FileList: View {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
+                    NewFolderSlot(browser: browser, tile: false)
                 }
                 .padding(.horizontal, 16).padding(.bottom, 16)
             }
@@ -284,6 +296,8 @@ struct NameField: View {
                 selection = TextSelection(range: text.startIndex..<(dot ?? text.endIndex))
                 focused = true
             }
+            // A click (the New Folder button, a tile) can take focus back as it finishes: claim it again once it has.
+            .task { try? await Task.sleep(for: .milliseconds(120)); if !done { focused = true } }
             .onSubmit(commit)
             .onExitCommand { done = true; browser.renaming = nil }
             .onChange(of: focused) { if !focused { commit() } }
@@ -315,6 +329,7 @@ struct FileGrid: View {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
+                    NewFolderSlot(browser: browser, tile: true)
                 }
                 .padding(inset)
             }
@@ -382,6 +397,47 @@ private struct Tile: View {
         } else {
             tile
         }
+    }
+}
+
+/// The last place in a folder, as a tile in the grid or a row in the list: click it for a new folder.
+/// Quiet until hovered, so it reads as a place to add rather than a file.
+private struct NewFolderSlot: View {
+    let browser: Browser
+    let tile: Bool
+    @State private var hovering = false
+
+    var body: some View {
+        Button { browser.newFolder() } label: {
+            let badge = RoundedRectangle(cornerRadius: tile ? 12 : 7, style: .continuous)
+                .strokeBorder(style: StrokeStyle(lineWidth: 1.3, dash: [4, 3]))
+                .overlay { Image(systemName: "plus").font(.system(size: tile ? 20 : 12, weight: .medium)) }
+            Group {
+                if tile {
+                    VStack(spacing: 5) {
+                        badge.frame(width: 62, height: 52).frame(width: 76, height: 70)
+                        Text("New Folder").font(.callout)
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .top)
+                } else {
+                    HStack(spacing: 12) {
+                        badge.frame(width: 28, height: 24).frame(width: 30, height: 30)
+                        Text("New Folder").font(.system(size: 13, weight: .medium))
+                        Spacer()
+                    }
+                    .padding(.vertical, 8).padding(.horizontal, 10)
+                }
+            }
+            .foregroundStyle(hovering ? Paper.accent : Color.secondary.opacity(0.7))
+            .background(hovering ? Paper.line.opacity(0.5) : .clear, in: RoundedRectangle(cornerRadius: tile ? 12 : 9, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)   // the new folder's name field gets the keys, not this button
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.18), value: hovering)
+        .help("New Folder  \u{21E7}\u{2318}N")
     }
 }
 
