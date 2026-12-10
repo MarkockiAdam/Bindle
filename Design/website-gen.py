@@ -94,6 +94,10 @@ features = [
     (330, "Workspaces", "Every project, one key", "Save a window’s tabs and panes with <kbd>⌃⌘S</kbd> and bring them back with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>."),
     (175, "Everywhere", "<kbd>⌃⇧Space</kbd> from any app", "Bindle comes forward with search open. Press esc and you’re back where you were."),
     (350, "Folders", "Every folder has a colour", "And a lid that lifts when you drag something over it. Drop it in and it gulps."),
+    (20, "Drag and drop", "Grab the whole selection", "Pick five files, drag one, and all five come along: into folders, other apps, or the Dock’s Trash."),
+    (200, "Share", "AirDrop in two clicks", "Right-click › Share, or the toolbar button. AirDrop, Mail, Messages and Notes, for one file or fifty."),
+    (100, "Finder basics", "Everything you reach for", "Open With, Get Info, Duplicate, Make Alias and Compress, right where you expect them."),
+    (300, "Liquid Glass", "A page that floats", "One glass frame around a sheet of paper, frosted panels on macOS 26, and a translucent window if you like."),
 ]
 routes = [("Terminal", "open ~/Projects"), ("Spotlight", "Downloads"), ("Show in Finder", "Invoice.pdf"), ("Any app", "Open folder…")]
 rrows = "".join(f'<div class="rt" style="--i:{i}"><span class="src"><b>{a}</b><code>{b}</code></span><span class="arrow" aria-hidden="true">→</span><span class="to"><span class="to-b">Bindle</span><span class="to-f">Finder</span></span></div>' for i, (a, b) in enumerate(routes))
@@ -116,7 +120,7 @@ srows = "".join(f"<div>{a}<span>{b}</span></div>" for a, b in shortcuts)
 index = f'''
 <div class="hero" id="top">
   <div class="wrap">
-    <a class="pill" href="docs/search.html" data-reveal><b>NEW</b>Plain-English search for every disk <span aria-hidden="true">→</span></a>
+    <a class="pill" href="#drag" data-reveal><b>NEW</b>Drag to the Dock’s Trash, AirDrop from any folder <span aria-hidden="true">→</span></a>
     <h1 data-reveal style="--d:.06s" aria-label="Meet your new Finder: Bindle.">Meet your new <span class="strike">Finder</span><span class="l2"><span class="one">{FACE}<em class="it">Bindle.</em></span></span></h1>
     <p class="lede" data-reveal style="--d:.14s">A simpler, faster file browser for your Mac. Warm paper by day, espresso by night, one search for every disk, and a little folder that tells you what just happened.</p>
     <div class="actions" data-reveal style="--d:.2s">
@@ -159,10 +163,47 @@ index = f'''
 <section id="features"><div class="wrap">
   <div class="head">
     <div class="eyebrow" data-reveal>Why Bindle</div>
-    <h2 data-reveal style="--d:.05s">Eight things Bindle <em class="it">gets right.</em></h2>
+    <h2 data-reveal style="--d:.05s">Twelve things Bindle <em class="it">gets right.</em></h2>
     <p data-reveal style="--d:.1s">Everything you’d want to know sits right under the name. Folders are objects with their own colour. Nothing to configure.</p>
   </div>
   <div class="features">{fcards}</div>
+</div></section>
+
+<section id="drag"><div class="wrap split">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Drag, drop, share</div>
+    <h2 data-reveal style="--d:.05s">Grab them all. <em class="it">Drop them anywhere.</em></h2>
+    <p data-reveal style="--d:.1s">Files move the way your hands expect. Select a few, drag one, and the whole selection comes along, into a folder, another app, or straight onto the Trash.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>The Dock’s Trash takes them</strong>, and so does the Trash in the sidebar, which lights up while you hover. Undo brings them back.</span></li>
+      <li><span><strong>Share › AirDrop</strong> from the right-click menu or the toolbar. Mail, Messages and Notes are there too.</span></li>
+      <li><span><strong>Open With, Get Info, Duplicate, Make Alias, Compress.</strong> Finder’s everyday tools, right where you reach for them.</span></li>
+    </ul>
+  </div>
+  <div class="dnd" data-on="dnd" data-reveal style="--d:.1s" role="img" aria-label="Three selected photos are dragged onto the Trash in the sidebar, then brought back and shared with AirDrop">
+    <div class="dnd-side" aria-hidden="true">
+      <div class="srow"><span class="si">⌂</span>Home</div>
+      <div class="srow"><span class="si">✦</span>Clean Up</div>
+      <div class="srow trash"><span class="si"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Trash</div>
+      <div class="sh">Places</div>
+      <div class="srow"><span class="dot" style="--h:205"></span>Desktop</div>
+      <div class="srow"><span class="dot" style="--h:28"></span>Documents</div>
+      <div class="srow on"><span class="dot" style="--h:175"></span>Lisbon trip</div>
+    </div>
+    <div class="dnd-main" aria-hidden="true">
+      <div class="dnd-head"><b>Lisbon trip</b><span>5 files, 3 selected</span></div>
+      <div class="rows"><div class="frow"><span class="fi" style="--h:8"></span><span><b>Itinerary.pdf</b><small>PDF document</small></span></div><div class="frow sel"><span class="fi" style="--h:200"></span><span><b>Tram 28.jpg</b><small>JPEG image</small></span></div><div class="frow sel"><span class="fi" style="--h:30"></span><span><b>Alfama.jpg</b><small>JPEG image</small></span></div><div class="frow sel"><span class="fi" style="--h:330"></span><span><b>Sunset.heic</b><small>HEIF image</small></span></div><div class="frow"><span class="fi" style="--h:140"></span><span><b>Budget.numbers</b><small>Numbers spreadsheet</small></span></div></div>
+      <div class="dnd-stack"><i></i><i></i><i></i><b>3</b></div>
+      <div class="dnd-menu">
+        <div class="mi">Open</div><div class="mi">Open With<span>›</span></div><div class="sep"></div>
+        <div class="mi">Get Info</div><div class="mi">Duplicate</div><div class="mi">Compress 3 Items</div>
+        <div class="mi share">Share…<span>›</span>
+          <div class="dnd-sub"><div class="mi air">AirDrop</div><div class="mi">Mail</div><div class="mi">Messages</div><div class="mi">Notes</div></div>
+        </div>
+      </div>
+      <div class="dnd-toast"><span class="msg">Moved 3 items to Trash</span><span class="undo">Undo</span></div>
+    </div>
+  </div>
 </div></section>
 
 <section><div class="wrap split flip">
@@ -197,7 +238,7 @@ index = f'''
   <div class="head">
     <div class="eyebrow" data-reveal>Paper</div>
     <h2 data-reveal style="--d:.05s">Paper by day. <em class="it">Espresso</em> by night.</h2>
-    <p data-reveal style="--d:.1s">Glass chrome, paper content, a terracotta accent that turns amber after dark. Drag the line.</p>
+    <p data-reveal style="--d:.1s">A sheet of paper floating in a glass frame, Liquid Glass on macOS 26, and a terracotta accent that turns amber after dark. Want your desktop to show through? <strong>View › Translucent Background</strong>. Drag the line.</p>
   </div>
   <div class="compare" data-on="compare" data-reveal>
     <img src="assets/list-light.png" width="1200" height="812" alt="Bindle in light mode" loading="lazy">
@@ -228,7 +269,7 @@ index = f'''
       <li><span><strong>Finder stays out of the way.</strong> No windows, no dot in the Dock. It comes back when you quit Bindle.</span></li>
       <li><span><strong>Turn it off and everything goes back</strong>, just as it was.</span></li>
     </ul>
-    <p class="fine" data-reveal style="--d:.2s">macOS keeps Finder’s icon in the Dock and lets Finder draw the Desktop, so Desktop icons rest too while Bindle runs. The Trash still opens in Finder.</p>
+    <p class="fine" data-reveal style="--d:.2s">macOS keeps Finder’s icon in the Dock and lets Finder draw the Desktop, so Desktop icons rest too while Bindle runs. Dragging files onto the Dock’s Trash works as always.</p>
   </div>
   <div class="route" data-reveal style="--d:.1s">
     <div class="route-top">
@@ -369,11 +410,12 @@ page("docs/index.html", "Docs — Bindle", "How to install and use Bindle, the s
   {toc_html}
   <div class="doc-body">
   <h2 id="start">Get started</h2>
-  <p>Bindle is a small Swift package for macOS 15 or later. Build it with <code>./build.sh run</code> from its folder; that builds Bindle.app right there and opens it. Move Bindle.app to Applications if you like.</p>
+  <p>Download Bindle, open <strong>Bindle.zip</strong> and drag Bindle to Applications. It runs on macOS 15 or later. Prefer to build it yourself? <code>./build.sh run</code> in the source folder builds Bindle.app and opens it.</p>
   <p>Then turn on <strong>Bindle › Open at Login</strong>. Bindle has to be running for <kbd>⌃⇧Space</kbd> to work from other apps.</p>
 
   <h2 id="window">The window</h2>
-  <p>The <strong>sidebar</strong> holds Home, Clean Up, your Places (your home folder, Desktop, Documents, Downloads, Applications and iCloud Drive), anything you’ve pinned, and your disks with how full they are. Pin a folder with <kbd>⌃⌘T</kbd> or by dragging it onto the sidebar.</p>
+  <p>Every window opens in the middle of your screen. The page sits like a sheet of paper inside one glass frame that the sidebar shares; on macOS 26 the search palette, toasts and copy progress are Liquid Glass. Turn on <strong>View › Translucent Background</strong> to let your desktop show softly through.</p>
+  <p>The <strong>sidebar</strong> holds Home, Clean Up, the Trash, your Places (your home folder, Desktop, Documents, Downloads, Applications and iCloud Drive), anything you’ve pinned, and your disks with how full they are. Pin a folder with <kbd>⌃⌘T</kbd> or by dragging it onto the sidebar.</p>
   <p>Each folder opens with a big header that says what’s in it and when it changed, like “6 files and 4 folders, updated just now”. Switch between list and grid with <kbd>⌘1</kbd> and <kbd>⌘2</kbd>. The kind and size of every file sit under its name.</p>
   <p><kbd>⌘I</kbd> opens the info panel, which also works out folder sizes. <kbd>Space</kbd> opens Quick Look, and the arrow keys step through files while it’s open.</p>
 
@@ -385,7 +427,10 @@ page("docs/index.html", "Docs — Bindle", "How to install and use Bindle, the s
     <li><strong>New folder:</strong> <kbd>⇧⌘N</kbd>. <strong>Rename:</strong> <kbd>⌘R</kbd>, right where the name is. <kbd>↩</kbd> keeps it, <kbd>esc</kbd> cancels.</li>
     <li><strong>Trash:</strong> <kbd>⌘⌫</kbd>, and <kbd>⌘Z</kbd> brings it back.</li>
     <li><strong>Copy and paste files</strong> with <kbd>⌘C</kbd> and <kbd>⌘V</kbd>. <kbd>⌥⌘C</kbd> copies the path instead.</li>
-    <li><strong>Drag and drop:</strong> drop files into a window, or onto a folder in it or in the sidebar. The folder’s flap opens to take them. Dropping moves on the same disk and copies across disks; hold <kbd>⌥</kbd> to copy. A folder can’t be dropped into itself.</li>
+    <li><strong>Drag and drop:</strong> drag any selected file and the whole selection comes with it. Drop files into a window, or onto a folder in it or in the sidebar. The folder’s flap opens to take them. Dropping moves on the same disk and copies across disks; hold <kbd>⌥</kbd> to copy. A folder can’t be dropped into itself.</li>
+    <li><strong>To the Trash by hand:</strong> drop files on the Dock’s Trash, or on <strong>Trash</strong> in the sidebar, which lights up while they hover. Both have Undo. Click Trash in the sidebar to see what’s in it.</li>
+    <li><strong>Share:</strong> right-click › <strong>Share…</strong>, the Share button in the toolbar, or <strong>File › Share…</strong>. AirDrop, Mail, Messages, Notes and the rest of your Mac’s share options.</li>
+    <li><strong>The right-click menu</strong> has <strong>Open With</strong> (your default app first), <strong>Get Info</strong>, <strong>Duplicate</strong>, <strong>Make Alias</strong> (<kbd>⌃⌘L</kbd>), <strong>Compress</strong> and <strong>Copy</strong>, like Finder’s.</li>
     <li><strong>Terminal here:</strong> <kbd>⌥⌘T</kbd>. <strong>Hidden files:</strong> <kbd>⇧⌘.</kbd></li>
   </ul>
 
@@ -408,7 +453,7 @@ page("docs/index.html", "Docs — Bindle", "How to install and use Bindle, the s
   <p>Some things stay with Finder, because macOS keeps them there: its icon in the Dock, the Desktop (its icons hide while Finder rests), and the Trash window. Turn the switch off and everything goes back to how it was.</p>
 
   <h2 id="look">Light and dark</h2>
-  <p>Bindle follows your Mac by default. Pick Light or Dark with the moon in the bottom of the sidebar, or under <strong>View › Appearance</strong>.</p>
+  <p>Bindle follows your Mac by default. Pick Light or Dark with the moon in the bottom of the sidebar, or under <strong>View › Appearance</strong>. <strong>View › Translucent Background</strong> thins the window so your desktop shows through.</p>
   </div>
   </div>
 </div>''', "docs")
@@ -418,7 +463,9 @@ faq = [
  ("What is Bindle?", "A simpler, faster file browser for macOS, written in native SwiftUI with no dependencies. It opens on Home, searches every disk in plain English, and keeps the numbers you want right under each name."),
  ("Does it replace Finder?", "If you want it to. Turn on <strong>Bindle › Replace Finder</strong> and folders from every app, Terminal and Spotlight, and every “Show in Finder”, open in Bindle while Finder rests. Turn it off and Finder is back in charge. <a href=\"docs/index.html#replace\">How it works</a>."),
  ("Can I remove Finder from the Dock?", "No. macOS pins Finder’s icon to the Dock, and the only way around that is switching off System Integrity Protection, which we don’t recommend. With Replace Finder on, the icon stays but Finder isn’t running: there’s no dot under it."),
- ("Which Macs does it run on?", "Any Mac on macOS 15 or later."),
+ ("Can I AirDrop files from Bindle?", "Yes. Right-click a file, or a whole selection, and choose <strong>Share… › AirDrop</strong>, or use the Share button in the toolbar. Mail, Messages and Notes are there too."),
+ ("Can I drag files to the Trash?", "Yes: onto the Dock’s Trash, or onto <strong>Trash</strong> in Bindle’s sidebar, which lights up while you hover. Drag one selected file and the whole selection goes. Undo brings them back."),
+ ("Which Macs does it run on?", "Any Mac on macOS 15 or later. Liquid Glass needs macOS 26; on macOS 15 those panels are plain paper."),
  ("What does it cost?", "Nothing. <a href=\"index.html#get\">Download it</a> and it’s yours, or build it from the source on GitHub."),
  ("Does Bindle build its own search index?", "No. It asks the Spotlight index that macOS already keeps for every disk, so there’s nothing to index and nothing running in the background. Results arrive as you type."),
  ("Search finds nothing on one of my disks. Why?", "Bindle can only find what Spotlight has indexed. If a disk is excluded from Spotlight, or still being indexed, its files won’t show up yet. Check <strong>System Settings › Spotlight</strong>."),

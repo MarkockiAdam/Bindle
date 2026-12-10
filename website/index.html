@@ -41,7 +41,7 @@
 
 <div class="hero" id="top">
   <div class="wrap">
-    <a class="pill" href="docs/search.html" data-reveal><b>NEW</b>Plain-English search for every disk <span aria-hidden="true">→</span></a>
+    <a class="pill" href="#drag" data-reveal><b>NEW</b>Drag to the Dock’s Trash, AirDrop from any folder <span aria-hidden="true">→</span></a>
     <h1 data-reveal style="--d:.06s" aria-label="Meet your new Finder: Bindle.">Meet your new <span class="strike">Finder</span><span class="l2"><span class="one"><svg viewBox="0 0 40 34" aria-hidden="true" class="face"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse class="eye" cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse class="eye" cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg><em class="it">Bindle.</em></span></span></h1>
     <p class="lede" data-reveal style="--d:.14s">A simpler, faster file browser for your Mac. Warm paper by day, espresso by night, one search for every disk, and a little folder that tells you what just happened.</p>
     <div class="actions" data-reveal style="--d:.2s">
@@ -84,10 +84,47 @@
 <section id="features"><div class="wrap">
   <div class="head">
     <div class="eyebrow" data-reveal>Why Bindle</div>
-    <h2 data-reveal style="--d:.05s">Eight things Bindle <em class="it">gets right.</em></h2>
+    <h2 data-reveal style="--d:.05s">Twelve things Bindle <em class="it">gets right.</em></h2>
     <p data-reveal style="--d:.1s">Everything you’d want to know sits right under the name. Folders are objects with their own colour. Nothing to configure.</p>
   </div>
-  <div class="features"><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:205" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Search</span><h3>Every disk, instantly</h3><p>Built on the Spotlight index your Mac already keeps. Nothing to index, nothing running in the background.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:28" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Plain English</span><h3>Say it like a person</h3><p>“big videos in downloads”. What Bindle understood shows up as chips you can drop with a click.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:140" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Clean Up</span><h3>Space back, safely</h3><p>Duplicates, old installers, stale downloads. Green is safe, orange is your call, and Undo always works.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:265" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Split view</span><h3>Two folders, side by side</h3><p><kbd>⌘D</kbd> splits the window. <kbd>F5</kbd> copies and <kbd>F6</kbd> moves to the other pane.</p></div><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:45" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Copies</span><h3>Nothing half-written</h3><p>Progress with time left and a Stop button. A move never deletes an original until all of it has arrived.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:330" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Workspaces</span><h3>Every project, one key</h3><p>Save a window’s tabs and panes with <kbd>⌃⌘S</kbd> and bring them back with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:175" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Everywhere</span><h3><kbd>⌃⇧Space</kbd> from any app</h3><p>Bindle comes forward with search open. Press esc and you’re back where you were.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:350" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Folders</span><h3>Every folder has a colour</h3><p>And a lid that lifts when you drag something over it. Drop it in and it gulps.</p></div></div>
+  <div class="features"><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:205" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Search</span><h3>Every disk, instantly</h3><p>Built on the Spotlight index your Mac already keeps. Nothing to index, nothing running in the background.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:28" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Plain English</span><h3>Say it like a person</h3><p>“big videos in downloads”. What Bindle understood shows up as chips you can drop with a click.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:140" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Clean Up</span><h3>Space back, safely</h3><p>Duplicates, old installers, stale downloads. Green is safe, orange is your call, and Undo always works.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:265" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Split view</span><h3>Two folders, side by side</h3><p><kbd>⌘D</kbd> splits the window. <kbd>F5</kbd> copies and <kbd>F6</kbd> moves to the other pane.</p></div><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:45" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Copies</span><h3>Nothing half-written</h3><p>Progress with time left and a Stop button. A move never deletes an original until all of it has arrived.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:330" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Workspaces</span><h3>Every project, one key</h3><p>Save a window’s tabs and panes with <kbd>⌃⌘S</kbd> and bring them back with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:175" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Everywhere</span><h3><kbd>⌃⇧Space</kbd> from any app</h3><p>Bindle comes forward with search open. Press esc and you’re back where you were.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:350" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Folders</span><h3>Every folder has a colour</h3><p>And a lid that lifts when you drag something over it. Drop it in and it gulps.</p></div><div class="card" data-reveal style="--d:0.00s"><div class="folder" style="--h:20" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Drag and drop</span><h3>Grab the whole selection</h3><p>Pick five files, drag one, and all five come along: into folders, other apps, or the Dock’s Trash.</p></div><div class="card" data-reveal style="--d:0.06s"><div class="folder" style="--h:200" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Share</span><h3>AirDrop in two clicks</h3><p>Right-click › Share, or the toolbar button. AirDrop, Mail, Messages and Notes, for one file or fifty.</p></div><div class="card" data-reveal style="--d:0.12s"><div class="folder" style="--h:100" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Finder basics</span><h3>Everything you reach for</h3><p>Open With, Get Info, Duplicate, Make Alias and Compress, right where you expect them.</p></div><div class="card" data-reveal style="--d:0.18s"><div class="folder" style="--h:300" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><span class="tag">Liquid Glass</span><h3>A page that floats</h3><p>One glass frame around a sheet of paper, frosted panels on macOS 26, and a translucent window if you like.</p></div></div>
+</div></section>
+
+<section id="drag"><div class="wrap split">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Drag, drop, share</div>
+    <h2 data-reveal style="--d:.05s">Grab them all. <em class="it">Drop them anywhere.</em></h2>
+    <p data-reveal style="--d:.1s">Files move the way your hands expect. Select a few, drag one, and the whole selection comes along, into a folder, another app, or straight onto the Trash.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>The Dock’s Trash takes them</strong>, and so does the Trash in the sidebar, which lights up while you hover. Undo brings them back.</span></li>
+      <li><span><strong>Share › AirDrop</strong> from the right-click menu or the toolbar. Mail, Messages and Notes are there too.</span></li>
+      <li><span><strong>Open With, Get Info, Duplicate, Make Alias, Compress.</strong> Finder’s everyday tools, right where you reach for them.</span></li>
+    </ul>
+  </div>
+  <div class="dnd" data-on="dnd" data-reveal style="--d:.1s" role="img" aria-label="Three selected photos are dragged onto the Trash in the sidebar, then brought back and shared with AirDrop">
+    <div class="dnd-side" aria-hidden="true">
+      <div class="srow"><span class="si">⌂</span>Home</div>
+      <div class="srow"><span class="si">✦</span>Clean Up</div>
+      <div class="srow trash"><span class="si"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Trash</div>
+      <div class="sh">Places</div>
+      <div class="srow"><span class="dot" style="--h:205"></span>Desktop</div>
+      <div class="srow"><span class="dot" style="--h:28"></span>Documents</div>
+      <div class="srow on"><span class="dot" style="--h:175"></span>Lisbon trip</div>
+    </div>
+    <div class="dnd-main" aria-hidden="true">
+      <div class="dnd-head"><b>Lisbon trip</b><span>5 files, 3 selected</span></div>
+      <div class="rows"><div class="frow"><span class="fi" style="--h:8"></span><span><b>Itinerary.pdf</b><small>PDF document</small></span></div><div class="frow sel"><span class="fi" style="--h:200"></span><span><b>Tram 28.jpg</b><small>JPEG image</small></span></div><div class="frow sel"><span class="fi" style="--h:30"></span><span><b>Alfama.jpg</b><small>JPEG image</small></span></div><div class="frow sel"><span class="fi" style="--h:330"></span><span><b>Sunset.heic</b><small>HEIF image</small></span></div><div class="frow"><span class="fi" style="--h:140"></span><span><b>Budget.numbers</b><small>Numbers spreadsheet</small></span></div></div>
+      <div class="dnd-stack"><i></i><i></i><i></i><b>3</b></div>
+      <div class="dnd-menu">
+        <div class="mi">Open</div><div class="mi">Open With<span>›</span></div><div class="sep"></div>
+        <div class="mi">Get Info</div><div class="mi">Duplicate</div><div class="mi">Compress 3 Items</div>
+        <div class="mi share">Share…<span>›</span>
+          <div class="dnd-sub"><div class="mi air">AirDrop</div><div class="mi">Mail</div><div class="mi">Messages</div><div class="mi">Notes</div></div>
+        </div>
+      </div>
+      <div class="dnd-toast"><span class="msg">Moved 3 items to Trash</span><span class="undo">Undo</span></div>
+    </div>
+  </div>
 </div></section>
 
 <section><div class="wrap split flip">
@@ -122,7 +159,7 @@
   <div class="head">
     <div class="eyebrow" data-reveal>Paper</div>
     <h2 data-reveal style="--d:.05s">Paper by day. <em class="it">Espresso</em> by night.</h2>
-    <p data-reveal style="--d:.1s">Glass chrome, paper content, a terracotta accent that turns amber after dark. Drag the line.</p>
+    <p data-reveal style="--d:.1s">A sheet of paper floating in a glass frame, Liquid Glass on macOS 26, and a terracotta accent that turns amber after dark. Want your desktop to show through? <strong>View › Translucent Background</strong>. Drag the line.</p>
   </div>
   <div class="compare" data-on="compare" data-reveal>
     <img src="assets/list-light.png" width="1200" height="812" alt="Bindle in light mode" loading="lazy">
@@ -153,7 +190,7 @@
       <li><span><strong>Finder stays out of the way.</strong> No windows, no dot in the Dock. It comes back when you quit Bindle.</span></li>
       <li><span><strong>Turn it off and everything goes back</strong>, just as it was.</span></li>
     </ul>
-    <p class="fine" data-reveal style="--d:.2s">macOS keeps Finder’s icon in the Dock and lets Finder draw the Desktop, so Desktop icons rest too while Bindle runs. The Trash still opens in Finder.</p>
+    <p class="fine" data-reveal style="--d:.2s">macOS keeps Finder’s icon in the Dock and lets Finder draw the Desktop, so Desktop icons rest too while Bindle runs. Dragging files onto the Dock’s Trash works as always.</p>
   </div>
   <div class="route" data-reveal style="--d:.1s">
     <div class="route-top">

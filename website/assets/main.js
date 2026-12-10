@@ -192,6 +192,40 @@
   }
   if (toc.length) { addEventListener("scroll", spy, { passive: true }); spy(); }
 
+  // ---- Drag, drop, share: the selection flies to the Trash, Undo brings it back, then Share › AirDrop.
+  hooks.dnd = function (box) {
+    var sel = box.querySelectorAll(".frow.sel"), trash = box.querySelector(".srow.trash"), main = box.querySelector(".dnd-main");
+    var msg = box.querySelector(".dnd-toast .msg"), undo = box.querySelector(".dnd-toast .undo");
+    var states = ["s-lift", "s-hot", "s-drop", "s-menu", "s-sub", "s-air", "s-sent"];
+    function at(el, of) { var a = el.getBoundingClientRect(), b = of.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, h: a.height }; }
+    function stackTo(el, dx) { var r = at(el, main); box.style.setProperty("--x", (r.x + dx) + "px"); box.style.setProperty("--y", (r.y + r.h / 2 - 23) + "px"); }
+    function on(c) { box.classList.add(c); }
+    function off(list) { list.forEach(function (c) { box.classList.remove(c); }); }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {   // one still frame: the Share menu with AirDrop picked
+      var r = at(sel[0], main); main.style.setProperty("--mx", (r.x + 34) + "px"); main.style.setProperty("--my", (r.y + 20) + "px");
+      ["s-menu", "s-sub", "s-air"].forEach(on); return;
+    }
+    var steps = [
+      [0, function () { off(states); msg.textContent = "Moved 3 items to Trash"; undo.hidden = false; stackTo(sel[1], 60); }],
+      [700, function () { on("s-lift"); }],
+      [1500, function () { stackTo(trash, 56); }],
+      [2600, function () { on("s-hot"); }],
+      [3300, function () { on("s-drop"); }],
+      [4100, function () { box.classList.remove("s-hot"); }],
+      [6200, function () { off(["s-lift", "s-drop"]); }],
+      [7600, function () { var r = at(sel[1], main); main.style.setProperty("--mx", (r.x + 34) + "px"); main.style.setProperty("--my", (r.y + 18) + "px"); on("s-menu"); }],
+      [8500, function () { on("s-sub"); }],
+      [9300, function () { on("s-air"); }],
+      [10100, function () { off(["s-menu", "s-sub", "s-air"]); msg.textContent = "Sent 3 photos with AirDrop"; undo.hidden = true; on("s-sent"); }],
+      [12300, function () { off(["s-sent"]); }],
+    ];
+    function run() {
+      steps.forEach(function (s) { setTimeout(s[1], s[0]); });
+      setTimeout(run, 13600);
+    }
+    run();
+  };
+
   // ---- Replace Finder: the switch sends the routes back to Finder and back.
   document.querySelectorAll(".route .switch").forEach(function (sw) {
     sw.addEventListener("click", function () {
