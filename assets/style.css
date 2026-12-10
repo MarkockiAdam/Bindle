@@ -464,3 +464,54 @@ td:first-child { white-space: nowrap; width: 1%; padding-right: 28px; color: var
 .route.off .tile.finder i { opacity: 1; }
 @media (max-width: 520px) { .rt { grid-template-columns: 1fr 80px; } .rt .arrow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .switch span, .to-b, .to-f { transition: none; } }
+
+/* ---- Drag, drop, share: a small window whose selection flies to the Trash, comes back, and goes out by AirDrop. */
+.dnd { position: relative; display: grid; grid-template-columns: 168px 1fr; border-radius: 22px; background: var(--glass); box-shadow: 0 0 0 1px var(--line-2), var(--shadow-lg); padding: 10px 10px 10px 0; min-height: 404px; }
+.dnd-side { padding: 14px 10px; font-size: 13.5px; color: var(--ink-2); }
+.dnd .srow { display: flex; gap: 9px; align-items: center; height: 30px; padding: 0 10px; border-radius: 8px; white-space: nowrap;
+  transition: background .45s var(--out), color .45s var(--out), box-shadow .45s var(--out); }
+.dnd .srow.on { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.dnd .si { width: 16px; display: inline-grid; place-items: center; color: var(--ink-3); transition: transform .45s var(--out), color .45s var(--out); }
+.dnd .sh { font-size: 11px; color: var(--ink-3); margin: 14px 10px 4px; }
+.dnd .dot { width: 15px; height: 11px; border-radius: 3px; background: hsl(var(--h) 52% 62%); }
+.dnd.s-hot .srow.trash { background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+.dnd.s-hot .srow.trash .si { color: var(--accent); transform: scale(1.18); }
+.dnd-main { position: relative; background: var(--pane); border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 8px 20px -8px rgba(0, 0, 0, .2); padding: 20px 14px 70px; }
+.dnd-head b { display: block; font: 600 22px/1.1 var(--display); letter-spacing: -0.02em; }
+.dnd-head span { font-size: 12.5px; color: var(--ink-3); }
+.dnd .rows { margin-top: 14px; display: grid; gap: 2px; }
+.dnd .frow { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 9px; max-height: 52px; overflow: hidden;
+  transition: opacity .6s var(--out), max-height .8s var(--glide), padding .8s var(--glide), background .45s var(--out); }
+.dnd .frow b { display: block; font-weight: 500; font-size: 13.5px; }
+.dnd .frow small { font-size: 11.5px; color: var(--ink-3); }
+.dnd .frow.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.dnd .fi { width: 22px; height: 28px; border-radius: 4px; background: linear-gradient(160deg, hsl(var(--h) 62% 74%), hsl(var(--h) 45% 52%)); box-shadow: 0 1px 2px rgba(0, 0, 0, .16); }
+.dnd.s-lift .frow.sel { opacity: .4; }
+.dnd.s-drop .frow.sel { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; }
+.dnd-stack { position: absolute; left: 0; top: 0; width: 44px; height: 46px; z-index: 3; pointer-events: none; opacity: 0;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scale(.9); transition: transform 1.3s var(--glide), opacity .45s var(--out); }
+.dnd-stack i { position: absolute; width: 30px; height: 38px; border-radius: 5px; background: linear-gradient(160deg, hsl(var(--h) 62% 74%), hsl(var(--h) 45% 52%)); box-shadow: var(--shadow-sm); }
+.dnd-stack i:nth-child(1) { left: 0; top: 0; --h: 200; }
+.dnd-stack i:nth-child(2) { left: 5px; top: 3px; --h: 30; }
+.dnd-stack i:nth-child(3) { left: 10px; top: 6px; --h: 330; }
+.dnd-stack b { position: absolute; right: -8px; top: -8px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 600 12px/20px var(--sans); text-align: center; }
+.dnd.s-lift .dnd-stack { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+.dnd.s-drop .dnd-stack { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4); transition: transform .5s var(--out), opacity .4s var(--out); }
+.dnd-toast { position: absolute; left: 50%; bottom: 18px; display: flex; gap: 10px; align-items: center; white-space: nowrap; padding: 6px 6px 6px 14px; border-radius: 999px;
+  background: var(--ink); color: var(--pane); font-size: 13px; opacity: 0; transform: translate(-50%, 12px); transition: opacity .6s var(--out), transform .6s var(--out); }
+.dnd-toast .undo { padding: 4px 11px; border-radius: 999px; background: color-mix(in srgb, var(--pane) 18%, transparent); font-weight: 600; font-size: 12px; }
+.dnd.s-drop .dnd-toast, .dnd.s-sent .dnd-toast { opacity: 1; transform: translate(-50%, 0); }
+.dnd-menu { position: absolute; left: var(--mx, 60px); top: var(--my, 120px); width: 178px; padding: 5px; border-radius: 10px; z-index: 4; font-size: 13px;
+  background: color-mix(in srgb, var(--raised) 90%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 1px var(--line-2), var(--shadow);
+  opacity: 0; transform: scale(.96); transform-origin: top left; pointer-events: none; transition: opacity .35s var(--out), transform .35s var(--out); }
+.dnd .mi { position: relative; display: flex; justify-content: space-between; padding: 4px 10px; border-radius: 6px; transition: background .3s var(--out), color .3s var(--out); }
+.dnd .mi span { color: var(--ink-3); }
+.dnd .sep { height: 1px; margin: 4px 8px; background: var(--line); }
+.dnd-sub { position: absolute; left: calc(100% + 2px); top: -5px; width: 132px; padding: 5px; border-radius: 10px; background: color-mix(in srgb, var(--raised) 94%, transparent);
+  box-shadow: 0 0 0 1px var(--line-2), var(--shadow); opacity: 0; transform: translateX(-4px); transition: opacity .35s var(--out), transform .35s var(--out); color: var(--ink); }
+.dnd.s-menu .dnd-menu { opacity: 1; transform: none; }
+.dnd.s-sub .mi.share { background: var(--accent); color: var(--on-accent); }
+.dnd.s-sub .mi.share > span { color: inherit; }
+.dnd.s-sub .dnd-sub { opacity: 1; transform: none; }
+.dnd.s-air .mi.air { background: var(--accent); color: var(--on-accent); }
+@media (max-width: 560px) { .dnd { grid-template-columns: 112px 1fr; } .dnd-side { padding: 12px 6px; font-size: 12.5px; } .dnd .srow { padding: 0 6px; gap: 6px; } .dnd .dot { display: none; } }
