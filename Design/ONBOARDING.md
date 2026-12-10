@@ -47,7 +47,11 @@ pages, and "Skip" is always available. Each page has one job.
   a file only Full Disk Access can read.
 - Help › Welcome to Bindle replays it.
 
-## Not now
-- Making "Show in Finder" in other apps open Bindle (NSFileViewer). It changes a system-wide setting, and
-  Bindle would first need to answer Finder's "reveal" event correctly, or "Show in Finder" would break for
-  every app. Worth doing later, with care.
+## Replace Finder (0.3)
+One switch replaces the 0.2 "Open folders in Bindle" toggle, which never took effect: macOS 27 refuses any change
+to the default app for folders (paramErr), and disks can be changed but not handed back to Finder without a dialog.
+- "Show in Finder": the NSFileViewer setting points at Bindle; apps send the file as an open, and Bindle shows it selected.
+- Folders from Terminal, Spotlight and other apps: Finder opens them, Bindle asks Finder (Automation permission) for its
+  folder windows, opens them itself and closes Finder's. The Trash and Finder's own windows (Get Info, copies) stay.
+- Finder is quit while Bindle runs, and started again when Bindle quits or the switch goes off.
+- Finder's Dock icon stays: removing it needs System Integrity Protection off.

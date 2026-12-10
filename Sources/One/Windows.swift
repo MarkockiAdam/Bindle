@@ -71,6 +71,7 @@ extension Notification.Name {
             queue = Array(next.dropFirst())
             openWindow?(value: next[0])
         }
+        if let file = selectOnOpen.removeValue(forKey: browser.url.path) { browser.go(browser.url, select: file) }
         if paletteOnOpen {
             paletteOnOpen = false
             browser.summoned = true
@@ -101,7 +102,9 @@ extension Notification.Name {
     /// in front opens last and ends up in front again.
     static func saveSession() {
         var seen = Set<ObjectIdentifier>(), groups: [[Start]] = []
-        for window in NSApp.orderedWindows where browsers.object(forKey: window) != nil && !seen.contains(ObjectIdentifier(window)) {
+        // Closed windows can linger in orderedWindows (SwiftUI keeps them): only ones still on screen or in the Dock count.
+        for window in NSApp.orderedWindows where browsers.object(forKey: window) != nil && !seen.contains(ObjectIdentifier(window))
+            && (window.isVisible || window.isMiniaturized) {
             let group = window.tabbedWindows ?? [window]
             group.forEach { seen.insert(ObjectIdentifier($0)) }
             groups.append(tabs(of: window))
@@ -123,6 +126,18 @@ extension Notification.Name {
 
     /// Folders other apps asked Bindle to open, waiting for the first window if Bindle is still starting.
     private static var pending: [URL] = []
+
+    /// Files to select once the window showing their folder opens.
+    private static var selectOnOpen: [String: URL] = [:]
+
+    /// "Show in Finder" from another app, once Bindle is the file viewer: each file's folder, with the file selected.
+    static func reveal(_ urls: [URL]) {
+        for url in urls where url.path != "/" {   // like Finder, a folder is shown selected in its parent too
+            let parent = url.deletingLastPathComponent()
+            selectOnOpen[parent.dir.path] = url
+            openFolders([parent])
+        }
+    }
 
     static func openFolders(_ urls: [URL]) {
         guard !urls.isEmpty else { return }

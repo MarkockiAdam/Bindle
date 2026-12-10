@@ -17,7 +17,6 @@ import UniformTypeIdentifiers
     /// nil until asked.
     var folders: Bool?
     var fullDisk = Welcome.probeFullDisk()
-    var foldersOpenHere = Welcome.isFolderDefault()
 
     nonisolated static let protected = [URL.desktopDirectory, .documentsDirectory, .downloadsDirectory]
     nonisolated static func isProtected(_ url: URL) -> Bool { protected.contains { url.path == $0.path || url.path.hasPrefix($0.path + "/") } }
@@ -54,28 +53,109 @@ import UniformTypeIdentifiers
 
     func refresh() {
         fullDisk = Welcome.probeFullDisk()
-        foldersOpenHere = Welcome.isFolderDefault()
         if fullDisk { folders = true }
     }
 
     static func openSettings(_ pane: String) {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!)
     }
+}
 
-    // MARK: Folders open in Bindle
+/// Replace Finder: one switch for everything macOS lets an app take over from Finder.
+/// - "Show in Finder" in other apps shows the file in Bindle (the NSFileViewer setting; apps read it when they start).
+/// - Finder rests while Bindle runs: no windows and no dot in the Dock. When something makes Finder open a folder
+///   (Terminal's `open .`, Spotlight, another app), Bindle opens that folder and closes Finder's window.
+/// macOS keeps two things: folders' and disks' default app is Finder's (folders refuse any change; disks change but
+/// can't be handed back without a dialog), and Finder's
+/// Dock icon is pinned unless System Integrity Protection is switched off. Bindle works around the first and leaves the second.
+@MainActor @Observable final class FinderSwitch {
+    static let shared = FinderSwitch()
+    private static let finder = "com.apple.finder"
+    private static let finderURL = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    /// Apple events wait on Finder, and on the user the first time macOS asks: never on the main thread.
+    private static let events = DispatchQueue(label: "finder-events")
 
-    static func isFolderDefault() -> Bool {
-        NSWorkspace.shared.urlForApplication(toOpen: .folder).flatMap { Bundle(url: $0)?.bundleIdentifier } == Bundle.main.bundleIdentifier
+    private(set) var on = UserDefaults.standard.bool(forKey: "replaceFinder")
+    /// False when macOS's "control Finder" permission was refused: folders opened elsewhere then stay in Finder.
+    private(set) var allowed = true
+
+    func set(_ on: Bool) {
+        self.on = on
+        UserDefaults.standard.set(on, forKey: "replaceFinder")
+        let me = Bundle.main.bundleIdentifier! as CFString
+        CFPreferencesSetAppValue("NSFileViewer" as CFString, on ? me : nil, kCFPreferencesAnyApplication)
+        CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
+        if on { takeOver() } else { startFinder() }   // turning on also moves Finder's open windows into Bindle
     }
 
-    /// Makes Bindle (or Finder again) the app that opens folders for every other app, Terminal and Spotlight.
-    func setFoldersOpenHere(_ on: Bool) {
-        let app = on ? Bundle.main.bundleURL : URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
-        foldersOpenHere = on
-        Task {
-            try? await NSWorkspace.shared.setDefaultApplication(at: app, toOpen: .folder)
-            refresh()
+    static func launched() {
+        let center = NSWorkspace.shared.notificationCenter
+        // Finder coming forward, by launch or by a folder opened from elsewhere: take its folder windows.
+        center.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            MainActor.assumeIsolated { if shared.on, app?.bundleIdentifier == finder { shared.takeOver(delay: 0.25) } }
         }
+        // Finder started for something with no window (emptying the Trash): quit it once you're back in Bindle.
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { if shared.on, !finderHasWindows() { shared.quitFinder() } }
+        }
+        if shared.on { shared.takeOver() }
+    }
+
+    /// Leaves the Mac as it was: the Desktop comes back with Finder.
+    func bindleQuits() { if on { startFinder() } }
+
+    /// Opens Finder's folder windows in Bindle and closes them; then Finder quits if nothing of its own is open
+    /// (Get Info, a copy in progress, AirDrop and the Trash stay with Finder).
+    private func takeOver(delay: Double = 0) {
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: Self.finder).isEmpty else { return }
+        Self.events.asyncAfter(deadline: .now() + delay) {
+            var error: NSDictionary?
+            let result = NSAppleScript(source: Self.script)?.executeAndReturnError(&error)
+            let urls = (result?.stringValue ?? "").split(separator: "\n").compactMap { URL(string: String($0)) }
+            let refused = (error?[NSAppleScript.errorNumber] as? Int) == -1743   // errAEEventNotPermitted
+            DispatchQueue.main.async {
+                self.allowed = !refused
+                if !urls.isEmpty { Windows.openFolders(urls) }
+                if !Self.finderHasWindows() { self.quitFinder() }
+            }
+        }
+    }
+
+    nonisolated private static let script = """
+    tell application "Finder"
+        set found to {}
+        repeat with w in (get every Finder window)
+            try
+                set u to URL of (target of w as alias)
+                if u does not contain "/.Trash/" then
+                    set end of found to u
+                    close w
+                end if
+            end try
+        end repeat
+        set AppleScript's text item delimiters to linefeed
+        return found as text
+    end tell
+    """
+
+    private func quitFinder() {
+        NSRunningApplication.runningApplications(withBundleIdentifier: Self.finder).forEach { $0.terminate() }
+    }
+
+    private func startFinder() {
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: Self.finder).isEmpty else { return }
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = false
+        NSWorkspace.shared.openApplication(at: Self.finderURL, configuration: config)
+    }
+
+    /// Ordinary windows (layer 0) only: the Desktop is drawn by Finder too, on a lower layer.
+    nonisolated static func finderHasWindows() -> Bool {
+        guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: finder).first?.processIdentifier,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        else { return false }
+        return list.contains { ($0[kCGWindowOwnerPID as String] as? pid_t) == pid && ($0[kCGWindowLayer as String] as? Int) == 0 }
     }
 }
 
@@ -395,9 +475,9 @@ private struct MakeItYours: View {
             Title(eyebrow: "Make it your Finder", title: "Bindle, wherever you open a folder.",
                   text: "Choose how far Bindle goes. You can change any of these later from the Bindle menu.")
             VStack(spacing: 0) {
-                option("Open folders in Bindle",
-                       "Folders opened from other apps, Terminal and Spotlight come here. Turn off to hand them back to Finder.",
-                       isOn: Binding(get: { welcome.foldersOpenHere }, set: { welcome.setFoldersOpenHere($0) }))
+                option("Replace Finder",
+                       "Folders, disks and \u{201C}Show in Finder\u{201D} from every app open here, and Finder rests while Bindle runs. Desktop icons hide until you quit Bindle. Turn off to put Finder back.",
+                       isOn: Binding(get: { FinderSwitch.shared.on }, set: { FinderSwitch.shared.set($0) }))
                 Rule().padding(.leading, 44)
                 option("Open at login", "Bindle is ready the moment your Mac is.",
                        isOn: Binding(get: { atLogin }, set: { atLogin = $0; Windows.opensAtLogin = $0 }))
@@ -419,7 +499,7 @@ private struct MakeItYours: View {
             .modifier(Stagger(index: 0))
             VStack(alignment: .leading, spacing: 6) {
                 tip("pin", "Keep Bindle in the Dock: right-click its icon, then Options › Keep in Dock.")
-                tip("info.circle", "Finder still runs the Desktop and the Trash, because macOS needs it. Bindle takes over everywhere else.")
+                tip("info.circle", "Finder\u{2019}s icon stays in the Dock: macOS keeps it there. Click it and Finder opens until you\u{2019}re back in Bindle.")
             }
             .modifier(Stagger(index: 1))
             Spacer(minLength: 0)

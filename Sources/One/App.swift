@@ -9,7 +9,7 @@ struct OneApp: App {
         // macOS window restoration, which depends on a system setting and would otherwise open the tabs twice.
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { Windows.saveSession() }
+            MainActor.assumeIsolated { Windows.saveSession(); FinderSwitch.shared.bindleQuits() }
         }
         HotKey.register()
     }
@@ -23,6 +23,7 @@ struct OneApp: App {
         .defaultSize(Layout.window)
         .windowResizability(.contentSize)   // the window is as big as StandardSize says: one size, or full screen
         .windowToolbarStyle(.unified)
+        .handlesExternalEvents(matching: [])   // the delegate opens what's sent; SwiftUI would add a blank window each time
         .commands { OneCommands() }
     }
 }
@@ -33,10 +34,16 @@ struct OneApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// A folder sent from another app, Terminal (`open .`) or Spotlight, once Bindle opens folders: a window for each.
     func application(_ application: NSApplication, open urls: [URL]) {
-        MainActor.assumeIsolated { Windows.openFolders(urls.filter(\.isFolder)) }
+        // Folders and disks open. "Show in Finder" for a file arrives here as an open of the file (Bindle opens no
+        // files), so a file is shown selected in its folder.
+        MainActor.assumeIsolated {
+            Windows.openFolders(urls.filter(\.isFolder))
+            Windows.reveal(urls.filter { !$0.isFolder })
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MainActor.assumeIsolated { FinderSwitch.launched() }
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(quit(_:reply:)),
                                                      forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEQuitApplication))
     }
@@ -69,7 +76,7 @@ struct OneCommands: Commands {
         CommandGroup(after: .appSettings) {
             // Bindings that act when set: menu items don't reliably run view modifiers like onChange.
             Toggle("Open at Login", isOn: Binding(get: { atLogin }, set: { atLogin = $0; Windows.opensAtLogin = $0 }))
-            Toggle("Open Folders in Bindle", isOn: Binding(get: { Welcome.shared.foldersOpenHere }, set: { Welcome.shared.setFoldersOpenHere($0) }))
+            Toggle("Replace Finder", isOn: Binding(get: { FinderSwitch.shared.on }, set: { FinderSwitch.shared.set($0) }))
             Picker("Search From Any App", selection: Binding(get: { hotkey }, set: { hotkey = $0; HotKey.register() })) {
                 ForEach(HotKey.choices, id: \.label) { Text($0.label).tag($0.label) }
             }

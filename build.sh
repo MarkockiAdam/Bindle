@@ -24,7 +24,7 @@ xcrun actool Assets.xcassets --compile "$APP/Contents/Resources" --platform maco
 if [ "$1" = release ]; then
   ID=$(security find-identity -v -p codesigning | grep -m1 "Developer ID Application" | awk '{print $2}')
   [ -n "$ID" ] || { echo "No Developer ID Application certificate"; exit 1; }
-  codesign -s "$ID" --force --options runtime --timestamp "$APP"
+  codesign -s "$ID" --force --options runtime --timestamp --entitlements Bindle.entitlements "$APP"
   rm -f Bindle.zip && ditto -c -k --keepParent "$APP" Bindle.zip
   # Notarize when the credentials are saved (once: xcrun notarytool store-credentials bindle-notary ...),
   # then staple the ticket so Bindle opens without a warning, even offline.
@@ -39,6 +39,6 @@ if [ "$1" = release ]; then
   exit 0
 fi
 ID=$(security find-identity -v -p codesigning | grep -m1 "Apple Development" | awk '{print $2}')
-codesign -s "${ID:--}" --force "$APP"
+codesign -s "${ID:--}" --force --entitlements Bindle.entitlements "$APP"
 [ "$1" = run ] && open "$APP"
 echo "Built $APP"

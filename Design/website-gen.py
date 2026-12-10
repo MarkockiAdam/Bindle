@@ -120,7 +120,7 @@ index = f'''
     <div class="actions" data-reveal style="--d:.2s">
       <a class="btn primary" id="download" href="https://github.com/MarkockiAdam/Bindle/releases/latest/download/Bindle.zip" download>Download for Mac <span class="arrow down" aria-hidden="true">↓</span></a>
     </div>
-    <div class="meta" data-reveal style="--d:.26s"><span>Version 0.2 · 2.7 MB</span><span>macOS 15 or later</span><span>Apple silicon and Intel</span></div>
+    <div class="meta" data-reveal style="--d:.26s"><span>Version 0.3 · 2.7 MB</span><span>macOS 15 or later</span><span>Apple silicon and Intel</span></div>
     <p class="dl-next" role="status" hidden>Downloading Bindle… Next, open <b>Bindle.zip</b> and drag Bindle to Applications. <a href="#get">How to install →</a></p>
     <div class="stage">
       <div class="window" data-tilt="26" data-from=".84">{pair("grid", "Bindle showing a folder called Studio as a grid of coloured folders", True)}</div>
@@ -412,6 +412,13 @@ release = [
  ("New", "Copies and moves with progress, time left and Stop, and nothing left half-written."),
  ("New", "The Paper look: warm paper by day, espresso by night, a colour for every folder, and Bindle’s folder face."),
 ]
+release03 = [
+ ("New", "Replace Finder (Bindle menu, or the tour’s last page): folders opened from Terminal, Spotlight or any app, and “Show in Finder”, open in Bindle, and Finder rests while Bindle runs. Turn it off and everything goes back."),
+ ("Fixed", "0.2’s Open Folders in Bindle didn’t take effect: macOS keeps folders with Finder. Replace Finder does the job instead."),
+ ("Fixed", "Windows you close no longer come back the next time Bindle opens."),
+ ("Fixed", "Folders sent from other apps no longer open an extra empty window."),
+]
+rel03_html = "".join(f'<li><span class="badge">{k}</span><span>{v}</span></li>' for k, v in release03)
 release02 = [
  ("New", "A one-minute welcome tour: what Bindle does, the permissions it needs and why, the keys worth knowing, and how to make it your Finder. Replay it from Help."),
  ("New", "Open Folders in Bindle: folders opened from other apps, Terminal (<code>open .</code>) and Spotlight open in Bindle. Turn it off to hand them back to Finder."),
@@ -425,6 +432,10 @@ page("changelog.html", "Changelog — Bindle", "What's new in Bindle, the simple
   <h1>What’s new.</h1>
   <p class="lede">Every version of Bindle, newest first.</p>
   <div class="releases">
+    <article class="release" data-reveal>
+      <div class="rel-meta"><span class="ver">0.3</span><time datetime="2026-12">December 2026</time></div>
+      <div class="rel-body"><h2>Replace Finder</h2><p>One switch, and Bindle is where your Mac opens folders.</p><ul class="changes">{rel03_html}</ul></div>
+    </article>
     <article class="release" data-reveal>
       <div class="rel-meta"><span class="ver">0.2</span><time datetime="2026-12">December 2026</time></div>
       <div class="rel-body"><h2>Welcome, and folders from anywhere</h2><p>Bindle now shows you around, and can open every folder your Mac opens.</p><ul class="changes">{rel02_html}</ul></div>
