@@ -122,7 +122,7 @@ index = f'''
     <div class="actions" data-reveal style="--d:.2s">
       <a class="btn primary" id="download" href="https://github.com/MarkockiAdam/Bindle/releases/latest/download/Bindle.zip" download>Download for Mac <span class="arrow down" aria-hidden="true">↓</span></a>
     </div>
-    <div class="meta" data-reveal style="--d:.26s"><span>Version 0.3.1 · 2.7 MB</span><span>macOS 15 or later</span><span>Apple silicon and Intel</span></div>
+    <div class="meta" data-reveal style="--d:.26s"><span>Version 0.4 · 2.7 MB</span><span>macOS 15 or later</span><span>Apple silicon and Intel</span></div>
     <p class="dl-next" role="status" hidden>Downloading Bindle… Next, open <b>Bindle.zip</b> and drag Bindle to Applications. <a href="#get">How to install →</a></p>
     <div class="stage">
       <div class="window" data-tilt="26" data-from=".84">{pair("grid", "Bindle showing a folder called Studio as a grid of coloured folders", True)}</div>
@@ -449,6 +449,14 @@ release = [
  ("New", "Copies and moves with progress, time left and Stop, and nothing left half-written."),
  ("New", "The Paper look: warm paper by day, espresso by night, a colour for every folder, and Bindle’s folder face."),
 ]
+release04 = [
+ ("New", "A new frame: the sidebar and the window's edge are one continuous glass surface, and the page floats inside it with an even margin, matching rounded corners and a soft shadow."),
+ ("New", "Liquid Glass on macOS 26: the search palette, the Home search field, toasts and the copy progress card are frosted glass."),
+ ("New", "Translucent Background, in the View menu, lets your desktop show softly through the window."),
+ ("Improved", "Windows open in the centre of the screen, every time. More windows step down and to the right."),
+ ("Improved", "Info opens beside the page, and the sidebar's list no longer slides under your name."),
+]
+rel04_html = "".join(f'<li><span class="badge">{k}</span><span>{v}</span></li>' for k, v in release04)
 release031 = [
  ("Improved", "Calmer motion everywhere: Home, toasts, hovers, the folder lid and the welcome tour arrive softly and settle without bouncing. Everyday actions stay instant."),
 ]
@@ -473,6 +481,10 @@ page("changelog.html", "Changelog — Bindle", "What's new in Bindle, the simple
   <h1>What’s new.</h1>
   <p class="lede">Every version of Bindle, newest first.</p>
   <div class="releases">
+    <article class="release" data-reveal>
+      <div class="rel-meta"><span class="ver">0.4</span><time datetime="2026-12">December 2026</time></div>
+      <div class="rel-body"><h2>A new frame, and glass</h2><p>The window, rebuilt around a floating page.</p><ul class="changes">{rel04_html}</ul></div>
+    </article>
     <article class="release" data-reveal>
       <div class="rel-meta"><span class="ver">0.3.1</span><time datetime="2026-12">December 2026</time></div>
       <div class="rel-body"><h2>Calmer motion</h2><p>Everything moves a little more gently.</p><ul class="changes">{rel031_html}</ul></div>
