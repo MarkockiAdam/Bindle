@@ -1,4 +1,6 @@
 import AppKit
+import CoreServices
+import ImageIO
 
 /// Finder's everyday file actions that aren't moves or copies: duplicate, compress, alias, open with.
 /// The folder watcher shows the results; these only make them and say what happened.
@@ -82,4 +84,52 @@ enum OpenWith {
     static func open(_ urls: [URL], with app: URL) {
         NSWorkspace.shared.open(urls, withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
+}
+
+/// One line of the Info panel's details: "Dimensions  4032 × 3024".
+struct InfoRow: Hashable, Sendable { let label: String, value: String }
+
+/// What the Info panel adds under Size and dates: what's inside, what it is (from Spotlight), where it lives,
+/// and what you can do with it. Only rows that have something to say.
+func moreInfo(_ url: URL, isFolder: Bool) -> [InfoRow] {
+    var rows: [InfoRow] = []
+    func add(_ label: String, _ value: String?) { if let value, !value.isEmpty { rows.append(InfoRow(label: label, value: value)) } }
+    let keys: Set<URLResourceKey> = [.isApplicationKey, .isWritableKey, .isHiddenKey, .tagNamesKey, .isAliasFileKey,
+                                     .volumeLocalizedNameKey, .volumeAvailableCapacityForImportantUsageKey]
+    let values = try? url.resourceValues(forKeys: keys)
+    let isApp = values?.isApplication ?? false
+
+    if isFolder && !isApp, let inside = try? FileManager.default.contentsOfDirectory(atPath: url.path) {
+        add("Contains", plural(inside.filter { !$0.hasPrefix(".") }.count))
+    }
+    if let md = MDItemCreateWithURL(nil, url as CFURL) {
+        func number(_ key: CFString) -> Double? { (MDItemCopyAttribute(md, key) as? NSNumber)?.doubleValue }
+        if let w = number(kMDItemPixelWidth), let h = number(kMDItemPixelHeight), w > 0 { add("Dimensions", "\(Int(w)) × \(Int(h))") }
+        if let d = number(kMDItemDurationSeconds), d > 0 {
+            let f = DateComponentsFormatter(); f.allowedUnits = d >= 3600 ? [.hour, .minute, .second] : [.minute, .second]
+            f.zeroFormattingBehavior = .pad; add("Duration", f.string(from: d))
+        }
+        if let n = number(kMDItemNumberOfPages), n > 0 { add("Pages", "\(Int(n))") }
+        if isApp { add("Version", MDItemCopyAttribute(md, kMDItemVersion) as? String) }
+        if let from = (MDItemCopyAttribute(md, kMDItemWhereFroms) as? [String])?.lazy.compactMap({ URL(string: $0)?.host() }).first {
+            add("From", from.hasPrefix("www.") ? String(from.dropFirst(4)) : from)
+        }
+        if let used = MDItemCopyAttribute(md, kMDItemLastUsedDate) as? Date { add("Opened", shortDate(used)) }
+    }
+    // Spotlight skips some places (and new files for a moment): images still say their size.
+    if !isFolder, !rows.contains(where: { $0.label == "Dimensions" }), let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+       let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
+       let w = props[kCGImagePropertyPixelWidth] as? Int, let h = props[kCGImagePropertyPixelHeight] as? Int {
+        rows.insert(InfoRow(label: "Dimensions", value: "\(w) × \(h)"), at: 0)
+    }
+    if !isFolder, !isApp, let app = NSWorkspace.shared.urlForApplication(toOpen: url) { add("Opens with", OpenWith.name(app)) }
+    if values?.isAliasFile == true, let original = try? URL(resolvingAliasFileAt: url) { add("Original", original.friendlyPath) }
+    if let tags = values?.tagNames, !tags.isEmpty { add("Tags", tags.joined(separator: ", ")) }
+    if let disk = values?.volumeLocalizedName {
+        let free = values?.volumeAvailableCapacityForImportantUsage.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
+        add("Disk", free.map { "\(disk), \($0) free" } ?? disk)
+    }
+    add("Access", values?.isWritable == false ? "Read only" : "Read and write")
+    if values?.isHidden == true { add("Hidden", "Yes") }
+    return rows
 }

@@ -272,6 +272,19 @@ struct RootView: View {
             if browser.inspector {
                 Inspector(browser: browser)
                     .frame(width: Layout.inspector)
+                    .overlay(alignment: .topTrailing) {
+                        Button { browser.inspector = false } label: {
+                            Image(systemName: "xmark").font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 26, height: 26)
+                                .background(Paper.line, in: Circle())
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("Close Info  ⌘I")
+                        .accessibilityLabel("Close Info")
+                        .padding(.top, 4).padding(.trailing, 14)
+                    }
                     .padding(.bottom, Layout.margin)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
@@ -404,8 +417,8 @@ struct RootView: View {
                 .disabled(browser.selection.isEmpty)
         }
         ToolbarItem(placement: .primaryAction) {
-            Button { browser.inspector.toggle() } label: { Label("Info", systemImage: "info.circle") }
-                .help("Show Info  ⌘I")
+            Button { browser.inspector.toggle() } label: { Label("Info", systemImage: browser.inspector ? "info.circle.fill" : "info.circle") }
+                .help(browser.inspector ? "Hide Info  ⌘I" : "Show Info  ⌘I")
         }
     }
 

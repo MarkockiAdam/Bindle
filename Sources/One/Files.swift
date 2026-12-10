@@ -498,6 +498,7 @@ private struct ItemInfo: View {
     let browser: Browser
     @State private var folderSize: Int64?
     @State private var created: Date?
+    @State private var more: [InfoRow] = []
 
     var body: some View {
         ScrollView {
@@ -516,11 +517,14 @@ private struct ItemInfo: View {
                         row("Where", item.url.deletingLastPathComponent().friendlyPath)
                     }
                 }
-                .font(.system(size: 12.5))
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Paper.pane, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
+                .modifier(InfoCard())
+                if !more.isEmpty {
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
+                        ForEach(more, id: \.self) { row($0.label, $0.value) }
+                    }
+                    .modifier(InfoCard())
+                    .transition(.opacity)
+                }
                 HStack(spacing: 8) {
                     if item.url != browser.url { Button("Open") { browser.open([item.url]) }.buttonStyle(InkStyle()) }
                     Button("Copy Path") { browser.copyPaths([item.url]) }.buttonStyle(QuietStyle())
@@ -532,6 +536,9 @@ private struct ItemInfo: View {
         }
         .task(id: item.url) {
             created = (try? item.url.resourceValues(forKeys: [.creationDateKey]))?.creationDate
+            let (url, isFolder) = (item.url, item.isFolder)
+            let rows = await Task.detached(priority: .userInitiated) { moreInfo(url, isFolder: isFolder) }.value
+            withAnimation(Motion.settle) { more = rows }
             folderSize = nil
             if item.isFolder { folderSize = await sizeOfFolder(item.url) }
         }
@@ -542,6 +549,18 @@ private struct ItemInfo: View {
             Text(label).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
             Text(value).textSelection(.enabled).lineLimit(3)
         }
+    }
+}
+
+/// The Info panel's paper cards.
+private struct InfoCard: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: 12.5))
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Paper.pane, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
     }
 }
 
