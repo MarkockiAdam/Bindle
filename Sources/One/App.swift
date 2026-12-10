@@ -174,6 +174,10 @@ enum Layout {
     static let window = CGSize(width: 1200, height: 760)
     /// The widest a folder's contents grow in full screen.
     static let column: CGFloat = 1080
+    /// The frame around the page, and the page's corners: concentric with the window's own rounding.
+    static let margin: CGFloat = 10
+    static let sheetRadius: CGFloat = 14
+    static let inspector: CGFloat = 280
 }
 
 /// One size, designed for, like CleanMyMac: every screen is laid out for exactly this window.
@@ -228,12 +232,13 @@ struct RootView: View {
     private var worker: Browser? { panes.first { $0.job != nil } }
 
     var body: some View {
-        NavigationSplitView(columnVisibility: .constant(.all)) {
+        // One continuous frame, no split-view seam: the sidebar sits straight on the window's glass, and the page
+        // floats inside that frame as a sheet with the same margin on every side it doesn't share with the sidebar.
+        HStack(spacing: 0) {
             Sidebar(browser: browser)
-                .frame(width: 236)   // new windows otherwise open with the sidebar squeezed to half
-                .navigationSplitViewColumnWidth(236)   // one size, designed for: the sidebar doesn't drift
-                .toolbar(removing: .sidebarToggle)     // the sidebar is always there
-        } detail: {
+                .listStyle(.sidebar)
+                .frame(width: 236)   // one size, designed for: the sidebar doesn't drift
+                .layoutPriority(1)
             Group {
                 if let right {
                     // Two equal halves with a hairline between, rather than AppKit's split view, which lays its
@@ -247,13 +252,27 @@ struct RootView: View {
                     page(left, .left)
                 }
             }
-            // The page is a sheet of paper resting on the window's glass, like the mockup.
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
-            .shadow(color: .black.opacity(0.05), radius: 1, y: 0.5)
-            .padding([.trailing, .bottom], 8)
+            .frame(minWidth: 0, maxWidth: .infinity)   // the page gives way when Info opens; the sidebar never does
+            // The page is a sheet of paper resting on the window's glass. Its corners are concentric with the window's
+            // (window radius minus the margin), a hairline gives it an edge, and two shadows lift it: a tight one
+            // for contact, a wide soft one for air. By night a faint light rim does what shadows can't.
+            .clipShape(RoundedRectangle(cornerRadius: Layout.sheetRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Layout.sheetRadius, style: .continuous).strokeBorder(Paper.rim))
+            .shadow(color: .black.opacity(0.07), radius: 1, y: 0.5)
+            .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
+            .padding([.trailing, .bottom], Layout.margin)
+            .padding(.top, 2)
             .toolbar { toolbar }
+            // Info opens beside the page, on the frame's glass, and the page gives it room.
+            if browser.inspector {
+                Inspector(browser: browser)
+                    .frame(width: Layout.inspector)
+                    .padding(.bottom, Layout.margin)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
         }
+        .animation(Motion.settle, value: browser.inspector)
+        .background(GlassFrame())
         .containerBackground(for: .window) {
             ZStack { Rectangle().fill(translucent ? .ultraThinMaterial : .regularMaterial); GlassTint() }
         }
@@ -262,9 +281,6 @@ struct RootView: View {
         .toolbar(removing: .title)   // the folder's name is drawn large in the page itself
         .tint(Paper.accent)
         .preferredColorScheme(appearance.scheme)
-        .inspector(isPresented: Bindable(browser).inspector) {
-            Inspector(browser: browser).inspectorColumnWidth(280)
-        }
         // The palette opens hundreds of times a day, so it appears instantly, Raycast-style: no animation.
         .overlay(alignment: .top) {
             if browser.palette {

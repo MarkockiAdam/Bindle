@@ -480,7 +480,6 @@ struct Inspector: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background { GlassTint().ignoresSafeArea() }   // warms the system's grey inspector glass, like the sidebar
     }
 }
 
@@ -518,8 +517,8 @@ private struct ItemInfo: View {
                 }
             }
             .padding(20)
-            // Exactly the column's width: a long "Where" path would otherwise widen the page past the column's edges.
-            .containerRelativeFrame(.horizontal, alignment: .leading)
+            // Exactly the panel's width: a long "Where" path would otherwise widen it past its edges.
+            .frame(width: Layout.inspector, alignment: .leading)
         }
         .task(id: item.url) {
             created = (try? item.url.resourceValues(forKeys: [.creationDateKey]))?.creationDate

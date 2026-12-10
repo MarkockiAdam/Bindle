@@ -114,7 +114,12 @@ struct Sidebar: View {
         .padding(.horizontal, 10).padding(.top, 2)
     }
 
+    // The list ends above the footer, so rows never slide underneath your name.
     var body: some View {
+        VStack(spacing: 0) { list; footer }
+    }
+
+    private var list: some View {
         List(selection: Binding(get: { browser.home ? homeTag : browser.url as URL? },
                                 set: { url in
                                     guard let url else { return }
@@ -144,10 +149,9 @@ struct Sidebar: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background { GlassTint().ignoresSafeArea() }   // warms the system's grey sidebar glass to match the window
+        .scrollContentBackground(.hidden)   // the sidebar sits straight on the window's frame: one surface
+        .softEdges()
         .safeAreaInset(edge: .top, spacing: 10) { header }
-        .safeAreaInset(edge: .bottom) { footer }
         .dropDestination(for: URL.self) { urls, _ in   // dropped on the sidebar itself, not on a folder: pin it
             urls.filter(\.isFolder).forEach(Pins.add)
             return true

@@ -121,6 +121,17 @@ struct PageBackground: View {
     var body: some View { Paper.pane.opacity(translucent ? 0.55 : 1) }
 }
 
+/// The window's frame: a breath of the accent drifting across its glass,
+/// so the surround reads as one coloured surface the page rests on.
+struct GlassFrame: View {
+    var body: some View {
+        LinearGradient(colors: [Paper.accent.opacity(0.10), .clear, Paper.accent.opacity(0.05)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+    }
+}
+
 /// The warm tint over the window's glass (sidebar, inspector, the window's edge), thinner when translucent.
 struct GlassTint: View {
     @AppStorage("translucent") private var translucent = false
@@ -128,6 +139,11 @@ struct GlassTint: View {
 }
 
 extension View {
+    /// Rows that scroll under a header or footer fade softly away instead of colliding with it (macOS 26 and later).
+    @ViewBuilder func softEdges() -> some View {
+        if #available(macOS 26, *) { scrollEdgeEffectStyle(.soft, for: .all) } else { self }
+    }
+
     /// What floats above the page (the palette, toasts, a running copy) is Liquid Glass on macOS 26 and later,
     /// tinted with Bindle's paper so text keeps its contrast; on older systems it stays paper with a rim.
     @ViewBuilder func floatingGlass<S: InsettableShape>(_ shape: S, paper: Color = Paper.pane, tint: Double = 0.7,
