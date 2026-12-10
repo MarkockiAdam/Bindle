@@ -127,10 +127,11 @@ private struct FileKeys: ViewModifier {
     let browser: Browser
     func body(content: Content) -> some View {
         content
-            .onKeyPress(.return) { browser.open(browser.selectedURLs); return .handled }
-            .onKeyPress(.space) { browser.space(); return .handled }
+            // While a name is being edited these keys belong to the rename field: typing, ↩ to keep it.
+            .onKeyPress(.return) { guard browser.renaming == nil else { return .ignored }; browser.open(browser.selectedURLs); return .handled }
+            .onKeyPress(.space) { guard browser.renaming == nil else { return .ignored }; browser.space(); return .handled }
             .onKeyPress(characters: .alphanumerics, phases: .down) { press in
-                guard press.modifiers.subtracting(.shift).isEmpty else { return .ignored }
+                guard browser.renaming == nil, press.modifiers.subtracting(.shift).isEmpty else { return .ignored }
                 browser.typeSelect(press.characters)
                 return .handled
             }
@@ -169,8 +170,8 @@ struct FileList: View {
         }
         .focusable()
         .focusEffectDisabled()
-        .onKeyPress(.upArrow) { browser.moveSelection(by: -1); return .handled }
-        .onKeyPress(.downArrow) { browser.moveSelection(by: 1); return .handled }
+        .onKeyPress(.upArrow) { guard browser.renaming == nil else { return .ignored }; browser.moveSelection(by: -1); return .handled }
+        .onKeyPress(.downArrow) { guard browser.renaming == nil else { return .ignored }; browser.moveSelection(by: 1); return .handled }
         .modifier(FileKeys(browser: browser))
     }
 }
@@ -328,10 +329,10 @@ struct FileGrid: View {
         }
         .focusable()
         .focusEffectDisabled()
-        .onKeyPress(.leftArrow) { browser.moveSelection(by: -1); return .handled }
-        .onKeyPress(.rightArrow) { browser.moveSelection(by: 1); return .handled }
-        .onKeyPress(.upArrow) { browser.moveSelection(by: -columns); return .handled }
-        .onKeyPress(.downArrow) { browser.moveSelection(by: columns); return .handled }
+        .onKeyPress(.leftArrow) { guard browser.renaming == nil else { return .ignored }; browser.moveSelection(by: -1); return .handled }
+        .onKeyPress(.rightArrow) { guard browser.renaming == nil else { return .ignored }; browser.moveSelection(by: 1); return .handled }
+        .onKeyPress(.upArrow) { guard browser.renaming == nil else { return .ignored }; browser.moveSelection(by: -columns); return .handled }
+        .onKeyPress(.downArrow) { guard browser.renaming == nil else { return .ignored }; browser.moveSelection(by: columns); return .handled }
         .modifier(FileKeys(browser: browser))
     }
 }
