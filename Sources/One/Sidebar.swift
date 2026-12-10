@@ -130,6 +130,7 @@ struct Sidebar: View {
                 Button { browser.cleaning = true } label: { Label("Clean Up", systemImage: "sparkles") }
                     .buttonStyle(.plain)
                     .help("Find duplicates and clutter  ⇧⌘K")
+                TrashRow(browser: browser)
             }
             Section("Places") {
                 OutlineGroup(Place.favorites.map { Node(url: $0.url, name: $0.name) }, children: \.kids) { node in
@@ -234,6 +235,37 @@ private struct FolderRow: View {
             Button("Open in New Tab") { browser.openTab(node.url) }
             if pinned { Button("Remove from Sidebar") { Pins.remove(node.url.path) } }
         }
+    }
+}
+
+/// The Trash as a drop target: drag files here and they go to the Trash, with Undo. Click to look inside.
+private struct TrashRow: View {
+    let browser: Browser
+    @State private var over = false
+    @State private var drops = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".Trash")
+
+    var body: some View {
+        Button { browser.go(Self.url) } label: {
+            Label {
+                Text("Trash")
+            } icon: {
+                Image(systemName: over ? "trash.fill" : "trash")
+                    .foregroundStyle(over ? Paper.accent : .secondary)
+                    .scaleEffect(over && !reduceMotion ? 1.15 : 1)
+                    .animation(Motion.hover, value: over)
+                    .modifier(Gulp(trigger: drops))
+            }
+        }
+        .buttonStyle(.plain)
+        .help("Drop files here to move them to the Trash")
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            browser.trash(urls)
+            drops += 1
+            return true
+        } isTargeted: { over = $0 }
     }
 }
 
