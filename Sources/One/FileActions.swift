@@ -1,6 +1,7 @@
 import AppKit
 import CoreServices
 import ImageIO
+import SwiftUI
 
 /// Finder's everyday file actions that aren't moves or copies: duplicate, compress, alias, open with.
 /// The folder watcher shows the results; these only make them and say what happened.
@@ -132,4 +133,59 @@ func moreInfo(_ url: URL, isFolder: Bool) -> [InfoRow] {
     add("Access", values?.isWritable == false ? "Read only" : "Read and write")
     if values?.isHidden == true { add("Hidden", "Yes") }
     return rows
+}
+
+/// The Trash: your own, plus the one on every other disk (files trashed from an external disk stay on it).
+enum TrashCan {
+    static let home = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".Trash")
+
+    static var folders: [URL] {
+        let disks = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: [.skipHiddenVolumes]) ?? []
+        return [home] + disks.filter { $0.path != "/" }.map { $0.appendingPathComponent(".Trashes/\(getuid())") }
+    }
+
+    /// Is this folder a Trash (where New Folder makes no sense and Empty Trash does)?
+    static func contains(_ url: URL) -> Bool { folders.contains { $0.standardizedFileURL.path == url.standardizedFileURL.path } }
+
+    /// Everything waiting in these Trash folders, except Finder's bookkeeping.
+    static func items(in folders: [URL]) -> [URL] {
+        folders.flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil)) ?? [] }
+            .filter { $0.lastPathComponent != ".DS_Store" }
+    }
+
+    /// Erases them for good. Returns how many went and how many wouldn't (locked, or in use).
+    nonisolated static func empty(_ folders: [URL]) -> (removed: Int, failed: Int) {
+        var removed = 0, failed = 0
+        for url in items(in: folders) {
+            do { try FileManager.default.removeItem(at: url); removed += 1 } catch { failed += 1 }
+        }
+        return (removed, failed)
+    }
+}
+
+extension Browser {
+    /// Empty Trash, after asking: it can't be undone. Asks as a sheet on this window, like Finder.
+    func emptyTrash() {
+        let count = TrashCan.items(in: TrashCan.folders).count
+        guard count > 0 else { toast = Toast(text: "The Trash is already empty."); return }
+        let alert = NSAlert()
+        alert.messageText = "Empty the Trash?"
+        alert.informativeText = "\(plural(count)) will be erased for good. You can\u{2019}t undo this."
+        alert.alertStyle = .warning
+        let erase = alert.addButton(withTitle: "Empty Trash")
+        erase.hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
+        let go: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            guard response == .alertFirstButtonReturn else { return }
+            let folders = TrashCan.folders
+            Task { @MainActor [weak self] in
+                let result = await Task.detached(priority: .userInitiated) { TrashCan.empty(folders) }.value
+                guard let self else { return }
+                self.toast = Toast(text: result.failed == 0 ? "Emptied the Trash."
+                    : "Emptied the Trash, except \(plural(result.failed)) that couldn\u{2019}t be erased (locked or in use).")
+                if TrashCan.contains(self.url) { withAnimation(Motion.settle) { self.load() } }
+            }
+        }
+        if let window { alert.beginSheetModal(for: window, completionHandler: go) } else { go(alert.runModal()) }
+    }
 }

@@ -31,3 +31,21 @@ import Testing
     #expect(fm.fileExists(atPath: dir.appendingPathComponent("alpha.txt.zip").path))
     #expect(fm.fileExists(atPath: dir.appendingPathComponent("Archive.zip").path))
 }
+
+@Test func emptyTrashErasesOnlyWhatsInTheGivenFolders() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("bindle-trash-\(UUID().uuidString)")
+    let trash = root.appendingPathComponent("Trash"), keep = root.appendingPathComponent("Keep")
+    for dir in [trash, keep, trash.appendingPathComponent("old folder")] { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
+    try Data("x".utf8).write(to: trash.appendingPathComponent("a.txt"))
+    try Data("x".utf8).write(to: trash.appendingPathComponent("old folder/b.txt"))
+    try Data("x".utf8).write(to: trash.appendingPathComponent(".DS_Store"))
+    try Data("x".utf8).write(to: keep.appendingPathComponent("c.txt"))
+    defer { try? FileManager.default.removeItem(at: root) }
+
+    #expect(TrashCan.items(in: [trash]).count == 2)   // .DS_Store isn't counted
+    let result = TrashCan.empty([trash])
+    #expect(result.removed == 2 && result.failed == 0)
+    #expect(TrashCan.items(in: [trash]).isEmpty)
+    #expect(FileManager.default.fileExists(atPath: trash.path))                        // the Trash itself stays
+    #expect(FileManager.default.fileExists(atPath: keep.appendingPathComponent("c.txt").path))   // nothing else is touched
+}

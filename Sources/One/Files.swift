@@ -14,6 +14,9 @@ struct FolderView: View {
                 if let error = browser.error {
                     Note(mood: .puzzled, title: "Bindle can\u{2019}t open this folder", text: error)
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                } else if browser.items.isEmpty && TrashCan.contains(browser.url) {
+                    Note(mood: .happy, title: "The Trash is empty", text: "Drag files here, or onto Trash in the sidebar, to throw them away.")
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 } else if browser.items.isEmpty {
                     VStack(spacing: 0) {
                         Note(mood: .calm, title: "Nothing here yet", text: "Drop files here, or make a folder with \u{21E7}\u{2318}N.")
@@ -91,12 +94,22 @@ struct FolderHeader: View {
                     Text(summary).font(.system(size: 13.5)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
                 }
                 Spacer(minLength: 12)
-                Button { browser.newFolder() } label: {
-                    Label("New Folder", systemImage: "folder.badge.plus").font(.system(size: 12.5))
+                Group {
+                    if TrashCan.contains(browser.url) {   // in the Trash: empty it, rather than make folders
+                        Button { browser.emptyTrash() } label: {
+                            Label("Empty Trash\u{2026}", systemImage: "trash.slash").font(.system(size: 12.5))
+                        }
+                        .disabled(browser.items.isEmpty)
+                        .help("Erase everything in the Trash for good  \u{21E7}\u{2318}\u{232B}")
+                    } else {
+                        Button { browser.newFolder() } label: {
+                            Label("New Folder", systemImage: "folder.badge.plus").font(.system(size: 12.5))
+                        }
+                        .help("New Folder  \u{21E7}\u{2318}N")
+                    }
                 }
                 .buttonStyle(QuietStyle(small: true))
                 .focusable(false)
-                .help("New Folder  \u{21E7}\u{2318}N")
                 .alignmentGuide(VerticalAlignment.center) { $0[.bottom] - 4 }
                 if !browser.items.isEmpty {
                     Menu { SortMenu(browser: browser) } label: {
@@ -169,7 +182,7 @@ struct FileList: View {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
-                    NewFolderSlot(browser: browser, tile: false)
+                    if !TrashCan.contains(browser.url) { NewFolderSlot(browser: browser, tile: false) }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 16)
             }
@@ -329,7 +342,7 @@ struct FileGrid: View {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
-                    NewFolderSlot(browser: browser, tile: true)
+                    if !TrashCan.contains(browser.url) { NewFolderSlot(browser: browser, tile: true) }
                 }
                 .padding(inset)
             }

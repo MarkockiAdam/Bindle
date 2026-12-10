@@ -270,6 +270,10 @@ private struct TrashRow: View {
                 .animation(Motion.hover, value: over)
         }
         .help("Drop files here to move them to the Trash")
+        .contextMenu {
+            Button("Open") { browser.go(Self.url) }
+            Button("Empty Trash\u{2026}") { browser.emptyTrash() }
+        }
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
             browser.trash(urls)

@@ -77,6 +77,9 @@ struct OneCommands: Commands {
         CommandGroup(after: .appSettings) {
             // Bindings that act when set: menu items don't reliably run view modifiers like onChange.
             Toggle("Open at Login", isOn: Binding(get: { atLogin }, set: { atLogin = $0; Windows.opensAtLogin = $0 }))
+            Button("Empty Trash\u{2026}") { browser?.emptyTrash() }
+                .keyboardShortcut(.delete, modifiers: [.command, .shift]).disabled(browser == nil)
+            Divider()
             Toggle("Replace Finder", isOn: Binding(get: { FinderSwitch.shared.on }, set: { FinderSwitch.shared.set($0) }))
             Picker("Search From Any App", selection: Binding(get: { hotkey }, set: { hotkey = $0; HotKey.register() })) {
                 ForEach(HotKey.choices, id: \.label) { Text($0.label).tag($0.label) }
