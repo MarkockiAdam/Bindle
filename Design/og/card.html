@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Share card for X / social previews. Render: Design/og/render.sh -> website/assets/og.png (1200x630) -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist"; src: url("../../website/assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../../website/assets/fonts/geist-mono.woff2") format("woff2"); font-weight: 400 600; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { position: relative; background: #FBF8F3; color: #2B2420; font-family: "Geist", sans-serif; -webkit-font-smoothing: antialiased; }
+.glow { position: absolute; inset: 0;
+  background:
+    radial-gradient(620px 420px at 88% 18%, rgba(242,184,75,.42), transparent 70%),
+    radial-gradient(520px 380px at 70% 100%, rgba(169,79,39,.20), transparent 70%),
+    radial-gradient(420px 300px at 0% 0%, rgba(242,184,75,.16), transparent 70%); }
+.grain { position: absolute; inset: 0; opacity: .5;
+  background-image: radial-gradient(rgba(43,36,32,.07) 1px, transparent 1.2px); background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 55%); }
+.copy { position: absolute; left: 72px; top: 64px; width: 560px; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 26px; letter-spacing: -.03em; }
+.brand svg { width: 40px; height: 34px; }
+h1 { margin-top: 58px; font-weight: 600; font-size: 76px; line-height: 1.0; letter-spacing: -.05em; }
+.strike { position: relative; color: #9A8E85; font-weight: 500; }
+.strike::after { content: ""; position: absolute; left: -4%; right: -4%; top: 54%; height: .075em; border-radius: 99px; background: #A94F27; transform: rotate(-3deg); }
+.l2 { display: block; margin-top: 6px; }
+.name { color: #A94F27; display: inline-flex; align-items: center; gap: .12em; margin-left: .18em; }
+.name svg { width: .74em; height: .62em; transform: translateY(.03em); }
+.lede { margin-top: 28px; font-size: 24px; line-height: 1.42; color: #6B5F57; letter-spacing: -.01em; width: 540px; }
+.foot { position: absolute; left: 72px; bottom: 60px; display: flex; align-items: center; gap: 18px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; background: #2B2420; color: #FBF8F3; font-weight: 600; font-size: 21px; letter-spacing: -.01em;
+  box-shadow: 0 1px 2px rgba(43,36,32,.1), 0 14px 30px -10px rgba(43,36,32,.45); }
+.btn i { font-style: normal; color: #F2B84B; }
+.meta { font-family: "Geist Mono", monospace; font-size: 16px; color: #9A8E85; letter-spacing: .01em; }
+/* The window: day and night in one frame, split on a diagonal */
+.stage { position: absolute; left: 640px; top: 92px; width: 760px; perspective: 1800px; }
+.win { position: relative; width: 760px; aspect-ratio: 1200 / 812; border-radius: 16px; overflow: hidden;
+  transform: rotateY(-16deg) rotateX(7deg) rotateZ(-1deg); transform-origin: left center;
+  box-shadow: 0 0 0 1px rgba(43,36,32,.10), 0 2px 4px rgba(43,36,32,.06), 0 60px 120px -30px rgba(90,45,20,.55); }
+.win img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.win .night { clip-path: polygon(50% 0, 100% 0, 100% 100%, 30% 100%); }
+.seam { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style></head>
+<body>
+<div class="glow"></div><div class="grain"></div>
+<div class="copy">
+  <div class="brand"><svg viewBox="0 0 40 34"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>Bindle</div>
+  <h1>Meet your new<span class="l2"><span class="strike">Finder</span><span class="name"><svg viewBox="0 0 40 34"><path d="M2 6Q2 2 6 2H16L20 6H34Q38 6 38 10V28Q38 32 34 32H6Q2 32 2 28Z" fill="#F2B84B"/><ellipse cx="14" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><ellipse cx="26" cy="18" rx="2.2" ry="2.2" fill="#2B2420"/><path d="M16 23Q20 26 24 23" stroke="#2B2420" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>Bindle.</span></span></h1>
+  <p class="lede">A simpler, faster file browser for your Mac.<br>Warm paper by day, espresso by night.</p>
+</div>
+<div class="foot"><span class="btn">Download for Mac <i>↓</i></span><span class="meta">Free · macOS 15+</span></div>
+<div class="stage"><div class="win">
+  <img src="../../website/assets/grid-light.png" alt="">
+  <img class="night" src="../../website/assets/grid-dark.png" alt="">
+  <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="50" y1="0" x2="30" y2="100" stroke="#F2B84B" stroke-width="0.5" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>
+  </div></div>
+</body></html>

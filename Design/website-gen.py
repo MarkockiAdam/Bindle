@@ -9,6 +9,8 @@ SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>'
 ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>'
 
+SITE = "https://markockiadam.github.io/Bindle/"  # absolute base for share-card tags
+
 def folder(h):
     return f'<div class="folder" style="--h:{h}" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div>'
 
@@ -27,7 +29,18 @@ def page(path, title, desc, body, cur, script=False):
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{up}assets/grid-light.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bindle">
+<meta property="og:url" content="{SITE}{'' if path == 'index.html' else path}">
+<meta property="og:image" content="{SITE}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Meet your new Finder: Bindle. The Bindle window, half in light mode and half in dark.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{SITE}assets/og.png">
+<meta name="twitter:image:alt" content="Meet your new Finder: Bindle. The Bindle window, half in light mode and half in dark.">
 <meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1714" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{up}assets/favicon.png">
