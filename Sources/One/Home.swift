@@ -205,7 +205,8 @@ private struct Shelf: View {
         .buttonStyle(PressStyle())
         .onHover { hovering = $0 }
         .animation(.spring(duration: 0.3, bounce: 0.15), value: hovering)
-        .task {
+        .task(id: Welcome.shared.ready) {
+            guard Welcome.shared.ready || !Welcome.isProtected(place.url) else { return }   // asked on the permissions page
             let keys: [URLResourceKey] = [.contentModificationDateKey, .isDirectoryKey]
             let all = (try? FileManager.default.contentsOfDirectory(at: place.url, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])) ?? []
             let dated = all.map { ($0, (try? $0.resourceValues(forKeys: Set(keys)).contentModificationDate) ?? .distantPast) }

@@ -31,6 +31,11 @@ struct OneApp: App {
 /// is asked, so ⌘Q, the Dock's Quit, logging out and shutting down all go through Windows.quit, which closes
 /// the sheets first.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// A folder sent from another app, Terminal (`open .`) or Spotlight, once Bindle opens folders: a window for each.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated { Windows.openFolders(urls.filter(\.isFolder)) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(quit(_:reply:)),
                                                      forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEQuitApplication))
@@ -64,6 +69,7 @@ struct OneCommands: Commands {
         CommandGroup(after: .appSettings) {
             // Bindings that act when set: menu items don't reliably run view modifiers like onChange.
             Toggle("Open at Login", isOn: Binding(get: { atLogin }, set: { atLogin = $0; Windows.opensAtLogin = $0 }))
+            Toggle("Open Folders in Bindle", isOn: Binding(get: { Welcome.shared.foldersOpenHere }, set: { Welcome.shared.setFoldersOpenHere($0) }))
             Picker("Search From Any App", selection: Binding(get: { hotkey }, set: { hotkey = $0; HotKey.register() })) {
                 ForEach(HotKey.choices, id: \.label) { Text($0.label).tag($0.label) }
             }
@@ -127,6 +133,9 @@ struct OneCommands: Commands {
             Divider()
         }
         CommandMenu("Workspaces") { WorkspaceMenu(browser: browser) }
+        CommandGroup(replacing: .help) {
+            Button("Welcome to Bindle") { Welcome.shared.show(in: NSApp.keyWindow ?? browser?.window) }
+        }
         CommandMenu("Go") {
             Button("Search Everything…  (\(HotKey.label) from any app)") { if browser?.palette == true { browser?.closePalette() } else { browser?.openPalette() } }
                 .keyboardShortcut("k").disabled(browser == nil)
@@ -211,6 +220,7 @@ struct RootView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
             Sidebar(browser: browser)
+                .frame(width: 236)   // new windows otherwise open with the sidebar squeezed to half
                 .navigationSplitViewColumnWidth(236)   // one size, designed for: the sidebar doesn't drift
                 .toolbar(removing: .sidebarToggle)     // the sidebar is always there
         } detail: {
@@ -256,6 +266,7 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottom) { toastLayer }
+        .modifier(WelcomeOverlay(window: left.window))
         .sheet(isPresented: Bindable(browser).cleaning) { CleanupView(browser: browser) }
         .background { Color.clear.sheet(isPresented: Bindable(browser).savingWorkspace) { SaveWorkspace(browser: browser) } }
         .focusedSceneValue(\.browser, browser)
@@ -269,6 +280,7 @@ struct RootView: View {
             left.undo = undo
             wire()
             Windows.openWindow = openWindow
+            Windows.openPending()
             if let path = start.right, right == nil {   // a workspace tab that was split
                 toggleSplit()
                 right?.go(URL(fileURLWithPath: path))

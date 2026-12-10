@@ -50,6 +50,7 @@ extension Notification.Name {
     /// Called once each window exists: becomes a tab if one was asked for, opens search if summoned.
     static func adopt(_ window: NSWindow, _ browser: Browser) {
         browser.window = window
+        if Welcome.shared.showing, Welcome.shared.host == nil { Welcome.shared.host = window }   // the first window welcomes
         allowFullScreen(window)
         DispatchQueue.main.async { allowFullScreen(window) }   // SwiftUI sets its own limits after this
         browsers.setObject(browser, forKey: window)
@@ -118,6 +119,22 @@ extension Notification.Name {
         if !browser.home { browser.restore(first.path) }
         queue = Array(saved[0].dropFirst().map { Start(path: $0.path, right: $0.right, home: $0.home) })
         windowsLeft = saved.dropFirst().map { $0.map { Start(path: $0.path, right: $0.right, home: $0.home) } }
+    }
+
+    /// Folders other apps asked Bindle to open, waiting for the first window if Bindle is still starting.
+    private static var pending: [URL] = []
+
+    static func openFolders(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        NSApp.activate()
+        guard let openWindow else { pending += urls; return }
+        urls.forEach { openWindow(value: Start(path: $0.path)) }
+    }
+
+    static func openPending() {
+        let urls = pending
+        pending = []
+        DispatchQueue.main.async { openFolders(urls) }   // after this first window has settled
     }
 
     /// The system-wide shortcut: bring Bindle forward with search open, from any app.

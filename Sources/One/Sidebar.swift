@@ -51,6 +51,7 @@ enum Tree {
     nonisolated(unsafe) static var counts: [URL: Int] = [:]
 
     private static func read(_ url: URL) {
+        guard MainActor.assumeIsolated({ Welcome.shared.ready }) || !Welcome.isProtected(url) else { return }   // asked on the permissions page
         let all = (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
                                                                   options: [.skipsHiddenFiles])) ?? []
         counts[url] = all.count
@@ -153,6 +154,7 @@ struct Sidebar: View {
         }
         .onChange(of: browser.url) { Tree.forget() }
         .onChange(of: browser.toast?.id) { Tree.forget(); stamp += 1 }   // every move, copy and trash ends with a toast
+        .onChange(of: Welcome.shared.ready) { Tree.forget(); stamp += 1 }   // past the permissions page: count them now
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in volumes = Volume.all() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in volumes = Volume.all() }
     }
