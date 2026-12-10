@@ -58,7 +58,7 @@ struct HomeView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 - 112 }
             .frame(maxWidth: .infinity)
         }
-        .background(Paper.pane)
+        .background(PageBackground())
         .task { recent.run(Query.parse(""), kind: .any, in: nil, contents: false) }
     }
 
@@ -74,8 +74,7 @@ struct HomeView: View {
                     .background(Paper.card, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             .padding(.horizontal, 18).frame(height: 56)
-            .background(Paper.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Paper.line))
+            .floatingGlass(RoundedRectangle(cornerRadius: 16, style: .continuous), paper: Paper.field, tint: 0.6, interactive: true)
             .shadow(color: .black.opacity(0.06), radius: 12, y: 6)
         }
         .buttonStyle(PressStyle())

@@ -31,7 +31,7 @@ struct FolderView: View {
         // In full screen the folder keeps a readable column, like Home: a name and its date stay within one glance.
         .frame(maxWidth: Layout.column)
         .frame(maxWidth: .infinity)
-        .background(Paper.pane)
+        .background(PageBackground())
         .quickLookPreview(Bindable(browser).preview, in: browser.items.map(\.url))
     }
 }
@@ -480,7 +480,7 @@ struct Inspector: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background { Paper.glass.ignoresSafeArea() }   // warms the system's grey inspector glass, like the sidebar
+        .background { GlassTint().ignoresSafeArea() }   // warms the system's grey inspector glass, like the sidebar
     }
 }
 

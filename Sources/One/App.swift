@@ -59,6 +59,7 @@ struct OneCommands: Commands {
     @State private var atLogin = Windows.opensAtLogin
     @AppStorage("hotkey") private var hotkey = HotKey.label
     @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage("translucent") private var translucent = false
 
     /// Browsing shortcuts are off while typing in the palette or rename field, so ⌘⌫ never trashes files by surprise.
     private var idle: Bool {
@@ -137,6 +138,7 @@ struct OneCommands: Commands {
             Picker("Appearance", selection: $appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
+            Toggle("Translucent Background", isOn: $translucent)
             Divider()
         }
         CommandMenu("Workspaces") { WorkspaceMenu(browser: browser) }
@@ -204,6 +206,7 @@ struct RootView: View {
     @State private var active = Pane.left
     @FocusState private var focus: Pane?
     @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage("translucent") private var translucent = false
     @Environment(\.undoManager) private var undo
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openWindow) private var openWindow
@@ -252,7 +255,7 @@ struct RootView: View {
             .toolbar { toolbar }
         }
         .containerBackground(for: .window) {
-            ZStack { Rectangle().fill(.regularMaterial); Paper.glass }
+            ZStack { Rectangle().fill(translucent ? .ultraThinMaterial : .regularMaterial); GlassTint() }
         }
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .navigationTitle(browser.home ? "Home" : FileManager.default.displayName(atPath: browser.url.path))
@@ -423,7 +426,7 @@ struct ToastView: View {
         .font(.callout)
         .foregroundStyle(Paper.onInk)
         .padding(.leading, 12).padding(.trailing, toast.undo == nil ? 18 : 8).frame(minHeight: 44)
-        .background(Paper.ink, in: Capsule())
+        .floatingGlass(Capsule(), paper: Paper.ink, tint: 0.82)
         .shadow(color: .black.opacity(0.22), radius: 16, y: 8)
     }
 }
@@ -447,8 +450,7 @@ struct JobView: View {
         }
         .font(.callout)
         .padding(.horizontal, 18).padding(.vertical, 12)
-        .background(Paper.pane, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Paper.rim))
+        .floatingGlass(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: .black.opacity(0.16), radius: 18, y: 8)
     }
 }

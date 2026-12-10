@@ -48,6 +48,14 @@ extension Notification.Name {
     }
 
     /// Called once each window exists: becomes a tab if one was asked for, opens search if summoned.
+    /// Every window opens in the middle of its screen. More windows step down and to the right, so none hides another.
+    static func center(_ window: NSWindow) {
+        guard !window.styleMask.contains(.fullScreen), let screen = window.screen ?? NSScreen.main else { return }
+        let others = NSApp.windows.filter { $0 !== window && $0.isVisible && browsers.object(forKey: $0) != nil }.count
+        let v = screen.visibleFrame, f = window.frame, step = CGFloat(others) * 26
+        window.setFrameOrigin(NSPoint(x: (v.midX - f.width / 2 + step).rounded(), y: (v.midY - f.height / 2 - step).rounded()))
+    }
+
     static func adopt(_ window: NSWindow, _ browser: Browser) {
         browser.window = window
         if Welcome.shared.showing, Welcome.shared.host == nil { Welcome.shared.host = window }   // the first window welcomes
@@ -58,6 +66,9 @@ extension Notification.Name {
             tabHosts.removeFirst()
             host.addTabbedWindow(window, ordered: .above)
             window.makeKeyAndOrderFront(nil)
+        } else {
+            center(window)
+            DispatchQueue.main.async { center(window) }   // after SwiftUI and state restoration place it
         }
         if !resumed { resumed = true; resume(browser) }
         if queueHost == nil, !queue.isEmpty { queueHost = window }

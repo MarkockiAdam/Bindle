@@ -145,7 +145,7 @@ struct Sidebar: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background { Paper.glass.ignoresSafeArea() }   // warms the system's grey sidebar glass to match the window
+        .background { GlassTint().ignoresSafeArea() }   // warms the system's grey sidebar glass to match the window
         .safeAreaInset(edge: .top, spacing: 10) { header }
         .safeAreaInset(edge: .bottom) { footer }
         .dropDestination(for: URL.self) { urls, _ in   // dropped on the sidebar itself, not on a folder: pin it

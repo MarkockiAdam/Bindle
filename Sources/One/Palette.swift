@@ -48,8 +48,7 @@ struct Palette: View {
             footer
         }
         .frame(width: 680)
-        .background(Paper.pane, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Paper.rim))
+        .floatingGlass(RoundedRectangle(cornerRadius: 18, style: .continuous), tint: 0.82)
         .shadow(color: .black.opacity(0.28), radius: 40, y: 18)
         .onAppear {
             text = browser.paletteText

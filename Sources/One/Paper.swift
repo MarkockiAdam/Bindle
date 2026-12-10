@@ -115,6 +115,31 @@ struct FolderIcon: View {
     }
 }
 
+/// The page's paper. With Translucent Background on it thins, so the desktop shows softly through.
+struct PageBackground: View {
+    @AppStorage("translucent") private var translucent = false
+    var body: some View { Paper.pane.opacity(translucent ? 0.55 : 1) }
+}
+
+/// The warm tint over the window's glass (sidebar, inspector, the window's edge), thinner when translucent.
+struct GlassTint: View {
+    @AppStorage("translucent") private var translucent = false
+    var body: some View { Paper.glass.opacity(translucent ? 0.3 : 1) }
+}
+
+extension View {
+    /// What floats above the page (the palette, toasts, a running copy) is Liquid Glass on macOS 26 and later,
+    /// tinted with Bindle's paper so text keeps its contrast; on older systems it stays paper with a rim.
+    @ViewBuilder func floatingGlass<S: InsettableShape>(_ shape: S, paper: Color = Paper.pane, tint: Double = 0.7,
+                                                       interactive: Bool = false) -> some View {
+        if #available(macOS 26, *) {
+            glassEffect(interactive ? .regular.tint(paper.opacity(tint)).interactive() : .regular.tint(paper.opacity(tint)), in: shape)
+        } else {
+            background(paper, in: shape).overlay(shape.strokeBorder(Paper.rim))
+        }
+    }
+}
+
 /// Bindle's motion, in one place. Calm, with no bounce: things arrive quickly and take their time to settle.
 /// What you do hundreds of times a day (going into a folder, selecting, pressing, the palette) stays instant
 /// or nearly; only the occasional and the decorative get the long, soft curves.
