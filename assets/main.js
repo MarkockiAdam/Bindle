@@ -14,11 +14,22 @@
   // ---- Windows lie back, then come to you as you scroll: rotateX to 0, scale to 1.
   var windows = [].slice.call(document.querySelectorAll("[data-tilt]"));
   var floats = [].slice.call(document.querySelectorAll("[data-float]"));
+  // Each one chases where the scroll says it should be, a little each frame, so a wheel's notches
+  // become one long glide instead of a jump per notch.
+  var cur = new Map(), settling = false;
+  function follow(el, target) {
+    var c = cur.has(el) ? cur.get(el) : target;
+    c += (target - c) * 0.09;
+    if (Math.abs(target - c) < 0.0004) c = target; else settling = true;
+    cur.set(el, c);
+    return c;
+  }
   function tilt() {
     var vh = innerHeight;
+    settling = false;
     windows.forEach(function (el) {
       var r = el.parentElement.getBoundingClientRect();
-      var p = ease(clamp((vh * 0.98 - r.top) / (vh * 0.78)));
+      var p = follow(el, ease(clamp((vh * 0.98 - r.top) / (vh * 0.78))));
       var max = parseFloat(el.dataset.tilt) || 24, from = parseFloat(el.dataset.from) || 0.86;
       el.style.setProperty("--rx", (max * (1 - p)).toFixed(2) + "deg");
       el.style.setProperty("--s", (from + (1 - from) * p).toFixed(4));
@@ -26,7 +37,7 @@
     });
     floats.forEach(function (el) {
       var r = el.parentElement.getBoundingClientRect();
-      var p = ease(clamp((vh * 0.98 - r.top) / (vh * 0.78)));
+      var p = follow(el, ease(clamp((vh * 0.98 - r.top) / (vh * 0.78))));
       var k = parseFloat(el.dataset.float) || 1;
       el.style.setProperty("--y", ((1 - p) * 90 * k - p * 30 * k).toFixed(1) + "px");
       el.style.setProperty("--o", clamp(p * 1.6 - 0.25).toFixed(3));
@@ -36,11 +47,15 @@
   function onScroll() {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(function () { ticking = false; bar(); if (!still) tilt(); });
+    requestAnimationFrame(function frame() {
+      bar();
+      if (!still) tilt();
+      if (settling && !still) requestAnimationFrame(frame); else ticking = false;   // keep gliding until it lands
+    });
   }
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
-  bar(); if (!still) tilt();
+  bar(); onScroll();
 
   // ---- Reveal on view, plus one-shot hooks for the demos.
   var io = new IntersectionObserver(function (entries) {
@@ -70,20 +85,24 @@
     if (still) { show(demos[0], true); return; }
     var n = 0;
     function show(d, now) {
-      chips.innerHTML = d.chips.map(function (c, i) { return '<span class="qchip" style="--h:' + c[1] + ';animation-delay:' + (i * 0.09) + 's">' + c[0] + "</span>"; }).join("");
+      chips.innerHTML = d.chips.map(function (c, i) { return '<span class="qchip" style="--h:' + c[1] + ';animation-delay:' + (i * 0.12) + 's">' + c[0] + "</span>"; }).join("");
       list.innerHTML = d.rows.map(function (r, i) {
-        return '<div class="row" style="animation-delay:' + (0.15 + i * 0.07) + 's"><div class="doc-ic" data-x="' + r[0] + '" style="--c:' + r[3] + '"></div><div><b>' + r[1] + "</b><span>" + r[2] + "</span></div><kbd>↩</kbd></div>";
+        return '<div class="row" style="animation-delay:' + (0.25 + i * 0.09) + 's"><div class="doc-ic" data-x="' + r[0] + '" style="--c:' + r[3] + '"></div><div><b>' + r[1] + "</b><span>" + r[2] + "</span></div><kbd>↩</kbd></div>";
       }).join("");
       if (now) typed.textContent = d.q;
     }
     function run() {
       var d = demos[n++ % demos.length], i = 0;
-      chips.innerHTML = ""; list.innerHTML = ""; typed.textContent = "";
-      (function type() {
-        typed.textContent = d.q.slice(0, ++i);
-        if (i < d.q.length) setTimeout(type, 38 + Math.random() * 45);
-        else setTimeout(function () { show(d); setTimeout(run, 3600); }, 260);
-      })();
+      box.classList.add("leaving");   // the last answer drifts off first
+      setTimeout(function () {
+        chips.innerHTML = ""; list.innerHTML = ""; typed.textContent = "";
+        box.classList.remove("leaving");
+        (function type() {
+          typed.textContent = d.q.slice(0, ++i);
+          if (i < d.q.length) setTimeout(type, 52 + Math.random() * 22);   // an even hand, not a stutter
+          else setTimeout(function () { show(d); setTimeout(run, 4200); }, 380);
+        })();
+      }, list.childElementCount ? 520 : 0);
     }
     run();
   };
@@ -97,7 +116,7 @@
     function sum() { return finds.reduce(function (s, f) { return s + (f.classList.contains("gone") || !f.querySelector("input").checked ? 0 : parseFloat(f.dataset.gb)); }, 0); }
     function count(to) {
       cancelAnimationFrame(timer);
-      var from = shown, t0 = performance.now(), dur = still ? 0 : 700;
+      var from = shown, t0 = performance.now(), dur = still ? 0 : 1100;
       (function step(t) {
         var p = dur ? clamp((t - t0) / dur) : 1;
         shown = from + (to - from) * ease(p);
@@ -143,7 +162,7 @@
     if (still) return;
     var t0 = performance.now();
     (function sweep(t) { // a small hint that it moves: 50% → 30% → 50%
-      var p = clamp((t - t0) / 1400), x = 50 - 20 * Math.sin(p * Math.PI);
+      var p = clamp((t - t0) / 2600), q = p * p * (3 - 2 * p), x = 50 - 18 * Math.sin(q * Math.PI);   // eased both ways
       c.style.setProperty("--x", x.toFixed(2) + "%");
       if (p < 1) requestAnimationFrame(sweep);
     })(t0);
@@ -154,10 +173,10 @@
     var keys = [].slice.call(row.querySelectorAll(".key"));
     if (still) return;
     function press() {
-      keys.forEach(function (k, i) { setTimeout(function () { k.classList.add("down"); }, i * 140); });
-      setTimeout(function () { keys.forEach(function (k) { k.classList.remove("down"); }); }, 1300);
+      keys.forEach(function (k, i) { setTimeout(function () { k.classList.add("down"); }, i * 200); });
+      setTimeout(function () { keys.forEach(function (k, i) { setTimeout(function () { k.classList.remove("down"); }, i * 90); }); }, 1500);
     }
-    press(); setInterval(press, 3800);
+    press(); setInterval(press, 4400);
   };
 
   // ---- The face peeks over the wordmark.
