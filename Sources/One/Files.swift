@@ -152,14 +152,13 @@ struct FileList: View {
                         FileRow(item: item, browser: browser, compact: compact, selected: browser.selection.contains(item.url))
                             .id(item.url)
                             .onTapGesture { browser.click(item.url) }
-                            .dragsSelection(item.url)
+                            .onHover { FileDrag.hover(item.url, browser, $0) }   // drags start in FileDrag
                             .contextMenu {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 16)
-                .dragsSelected(browser)
             }
             .background { Color.clear.contentShape(Rectangle()).onTapGesture { browser.selection = [] } }
             .contextMenu { FileMenu(browser: browser, urls: []) }
@@ -310,14 +309,13 @@ struct FileGrid: View {
                         Tile(item: item, browser: browser, selected: browser.selection.contains(item.url))
                             .id(item.url)
                             .onTapGesture { browser.click(item.url) }
-                            .dragsSelection(item.url)
+                            .onHover { FileDrag.hover(item.url, browser, $0) }   // drags start in FileDrag
                             .contextMenu {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
                 }
                 .padding(inset)
-                .dragsSelected(browser)
             }
             .background { Color.clear.contentShape(Rectangle()).onTapGesture { browser.selection = [] } }
             .contextMenu { FileMenu(browser: browser, urls: []) }
@@ -605,20 +603,5 @@ struct OpenWithMenu: View {
                 if panel.runModal() == .OK, let app = panel.url { OpenWith.open(urls, with: app) }
             }
         }
-    }
-}
-
-extension View {
-    /// Dragging a selected file drags the whole selection, as in Finder (macOS 26 and later; one file before that).
-    @ViewBuilder func dragsSelection(_ url: URL) -> some View {
-        if #available(macOS 26, *) { draggable(containerItemID: url) } else { draggable(url) }
-    }
-
-    /// The container the rows above drag from: it hands over every selected file, in the folder's order.
-    @ViewBuilder func dragsSelected(_ browser: Browser) -> some View {
-        if #available(macOS 26, *) {
-            dragContainer(for: URL.self, itemID: \.self) { ids in ids }
-                .dragContainerSelection(browser.items.map(\.url).filter { browser.selection.contains($0) })
-        } else { self }
     }
 }

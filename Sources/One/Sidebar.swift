@@ -249,7 +249,8 @@ private struct TrashRow: View {
     var body: some View {
         Button { browser.go(Self.url) } label: {
             Label {
-                Text("Trash")
+                Text("Trash").foregroundStyle(over ? Paper.accent : .primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } icon: {
                 Image(systemName: over ? "trash.fill" : "trash")
                     .foregroundStyle(over ? Paper.accent : .secondary)
@@ -259,6 +260,15 @@ private struct TrashRow: View {
             }
         }
         .buttonStyle(.plain)
+        // While files hover, the whole row lights up in the accent, so you know letting go will trash them.
+        .background {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(Paper.accent.opacity(0.18))
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Paper.accent.opacity(0.5)))
+                .padding(.horizontal, -8).padding(.vertical, -4)
+                .opacity(over ? 1 : 0)
+                .animation(Motion.hover, value: over)
+        }
         .help("Drop files here to move them to the Trash")
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
