@@ -108,6 +108,11 @@ struct OneCommands: Commands {
                 .keyboardShortcut("r").disabled(!hasSelection)
             Button("Copy Path") { browser.map { $0.copyPaths($0.selectedURLs) } }
                 .keyboardShortcut("c", modifiers: [.command, .option]).disabled(!hasSelection)
+            Button("Duplicate") { browser.map { $0.duplicate($0.selectedURLs) } }.disabled(!hasSelection)
+            Button("Make Alias") { browser.map { $0.makeAlias($0.selectedURLs) } }
+                .keyboardShortcut("l", modifiers: [.command, .control]).disabled(!hasSelection)
+            Button("Compress") { browser.map { $0.compress($0.selectedURLs) } }.disabled(!hasSelection)
+            ShareLink("Share\u{2026}", items: browser?.selectedURLs ?? []).disabled(!hasSelection)
             Button("Add to Sidebar") { browser?.selectedURLs.filter(\.isFolder).forEach(Pins.add) }
                 .keyboardShortcut("t", modifiers: [.command, .control]).disabled(!hasSelection)
             Divider()
@@ -392,6 +397,11 @@ struct RootView: View {
                                 .init(label: "Grid  ⌘2", icon: "square.grid.2x2", value: .grid)],
                       selection: Bindable(browser).mode)
                 .disabled(browser.home).opacity(browser.home ? 0.45 : 1)
+        }
+        ToolbarItem(placement: .primaryAction) {
+            ShareLink(items: browser.selectedURLs) { Label("Share", systemImage: "square.and.arrow.up") }
+                .help("Share: AirDrop, Mail, Messages and more")
+                .disabled(browser.selection.isEmpty)
         }
         ToolbarItem(placement: .primaryAction) {
             Button { browser.inspector.toggle() } label: { Label("Info", systemImage: "info.circle") }

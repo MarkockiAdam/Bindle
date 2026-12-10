@@ -152,13 +152,14 @@ struct FileList: View {
                         FileRow(item: item, browser: browser, compact: compact, selected: browser.selection.contains(item.url))
                             .id(item.url)
                             .onTapGesture { browser.click(item.url) }
-                            .draggable(item.url)
+                            .dragsSelection(item.url)
                             .contextMenu {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 16)
+                .dragsSelected(browser)
             }
             .background { Color.clear.contentShape(Rectangle()).onTapGesture { browser.selection = [] } }
             .contextMenu { FileMenu(browser: browser, urls: []) }
@@ -309,13 +310,14 @@ struct FileGrid: View {
                         Tile(item: item, browser: browser, selected: browser.selection.contains(item.url))
                             .id(item.url)
                             .onTapGesture { browser.click(item.url) }
-                            .draggable(item.url)
+                            .dragsSelection(item.url)
                             .contextMenu {
                                 FileMenu(browser: browser, urls: browser.selection.contains(item.url) ? browser.selectedURLs : [item.url])
                             }
                     }
                 }
                 .padding(inset)
+                .dragsSelected(browser)
             }
             .background { Color.clear.contentShape(Rectangle()).onTapGesture { browser.selection = [] } }
             .contextMenu { FileMenu(browser: browser, urls: []) }
@@ -447,9 +449,18 @@ struct FileMenu: View {
         } else {
             Button("Open") { browser.open(urls) }
             if urls.allSatisfy(\.isFolder) { Button("Open in New Tab") { urls.forEach(browser.openTab) } }
+            else { OpenWithMenu(urls: urls) }
+            Divider()
+            Button("Get Info") { browser.getInfo(urls) }
+            if urls.count == 1 { Button("Rename…") { browser.renaming = urls[0] } }
+            Button("Duplicate") { browser.duplicate(urls) }
+            Button("Make Alias") { browser.makeAlias(urls) }
             Button("Quick Look") { browser.preview = urls.first }
             Divider()
-            if urls.count == 1 { Button("Rename…") { browser.renaming = urls[0] } }
+            Button(urls.count == 1 ? "Compress \u{201C}\(urls[0].lastPathComponent)\u{201D}" : "Compress \(plural(urls.count))") { browser.compress(urls) }
+            ShareLink(items: urls) { Label("Share\u{2026}", systemImage: "square.and.arrow.up") }   // AirDrop, Mail, Messages…
+            Divider()
+            Button("Copy") { browser.copyFiles(urls) }
             Button("Copy Path") { browser.copyPaths(urls) }
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(urls) }
             if let other = browser.other {
@@ -570,4 +581,44 @@ func trail(_ url: URL) -> [URL] {
     var at = url, out = [url]
     while at.path != root && at.path != "/" { at = at.deletingLastPathComponent(); out.insert(at, at: 0) }
     return out
+}
+
+/// Open With: the default app first, then every other app that can open these.
+struct OpenWithMenu: View {
+    let urls: [URL]
+
+    var body: some View {
+        let apps = OpenWith.apps(for: urls)
+        Menu("Open With") {
+            if let app = apps.preferred {
+                Button("\(OpenWith.name(app)) (default)") { OpenWith.open(urls, with: app) }
+                if !apps.others.isEmpty { Divider() }
+            }
+            ForEach(apps.others, id: \.self) { app in
+                Button(OpenWith.name(app)) { OpenWith.open(urls, with: app) }
+            }
+            Divider()
+            Button("Other\u{2026}") {
+                let panel = NSOpenPanel()
+                panel.directoryURL = URL(fileURLWithPath: "/Applications")
+                panel.allowedContentTypes = [.application]
+                if panel.runModal() == .OK, let app = panel.url { OpenWith.open(urls, with: app) }
+            }
+        }
+    }
+}
+
+extension View {
+    /// Dragging a selected file drags the whole selection, as in Finder (macOS 26 and later; one file before that).
+    @ViewBuilder func dragsSelection(_ url: URL) -> some View {
+        if #available(macOS 26, *) { draggable(containerItemID: url) } else { draggable(url) }
+    }
+
+    /// The container the rows above drag from: it hands over every selected file, in the folder's order.
+    @ViewBuilder func dragsSelected(_ browser: Browser) -> some View {
+        if #available(macOS 26, *) {
+            dragContainer(for: URL.self, itemID: \.self) { ids in ids }
+                .dragContainerSelection(browser.items.map(\.url).filter { browser.selection.contains($0) })
+        } else { self }
+    }
 }
