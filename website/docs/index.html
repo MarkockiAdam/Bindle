@@ -45,7 +45,7 @@
   <p class="lede">Everything Bindle does, one page at a time. New here? Start with <a href="#start">Get started</a>.</p>
   <div class="guides"><a class="card guide" href="search.html"><div class="folder" style="--h:205" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><h3>Search</h3><p>Plain English, filters, paths, every disk.</p></a><a class="card guide" href="clean-up.html"><div class="folder" style="--h:140" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><h3>Clean Up</h3><p>What it finds, what’s safe, how Undo works.</p></a><a class="card guide" href="shortcuts.html"><div class="folder" style="--h:28" aria-hidden="true"><div class="back"></div><div class="sheet"></div><div class="front"></div></div><h3>Shortcuts</h3><p>Every key, in one place.</p></a></div>
   <div class="doc-grid">
-  <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#start">Get started</a><a href="#window">The window</a><a href="#home">Home</a><a href="#files">Working with files</a><a href="#copies">Copies and moves</a><a href="#split">Split view and tabs</a><a href="#workspaces">Workspaces</a><a href="#look">Light and dark</a></nav>
+  <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#start">Get started</a><a href="#window">The window</a><a href="#home">Home</a><a href="#files">Working with files</a><a href="#copies">Copies and moves</a><a href="#split">Split view and tabs</a><a href="#workspaces">Workspaces</a><a href="#replace">Replace Finder</a><a href="#look">Light and dark</a></nav>
   <div class="doc-body">
   <h2 id="start">Get started</h2>
   <p>Bindle is a small Swift package for macOS 15 or later. Build it with <code>./build.sh run</code> from its folder; that builds Bindle.app right there and opens it. Move Bindle.app to Applications if you like.</p>
@@ -76,6 +76,15 @@
 
   <h2 id="workspaces">Workspaces</h2>
   <p><kbd>⌃⌘S</kbd> saves the window’s tabs and split panes as a workspace. Reopen one from the Workspaces menu, or with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>.</p>
+
+  <h2 id="replace">Replace Finder</h2>
+  <p>Turn on <strong>Bindle › Replace Finder</strong>, or tick it on the last page of the welcome tour. Then:</p>
+  <ul>
+    <li><strong>Folders opened anywhere</strong> (Terminal’s <code>open .</code>, Spotlight, another app) open in a Bindle window, and Finder’s window closes. The first time, macOS asks whether Bindle may control Finder; Bindle needs that to see which folder Finder was asked to show.</li>
+    <li><strong>“Show in Finder”</strong> in other apps opens the file’s folder in Bindle with the file selected. Apps that were already open pick this up when you next open them.</li>
+    <li><strong>Finder rests</strong> while Bindle runs: no windows and no dot in the Dock. When you quit Bindle, Finder comes back.</li>
+  </ul>
+  <p>Some things stay with Finder, because macOS keeps them there: its icon in the Dock, the Desktop (its icons hide while Finder rests), and the Trash window. Turn the switch off and everything goes back to how it was.</p>
 
   <h2 id="look">Light and dark</h2>
   <p>Bindle follows your Mac by default. Pick Light or Dark with the moon in the bottom of the sidebar, or under <strong>View › Appearance</strong>.</p>

@@ -95,6 +95,8 @@ features = [
     (175, "Everywhere", "<kbd>⌃⇧Space</kbd> from any app", "Bindle comes forward with search open. Press esc and you’re back where you were."),
     (350, "Folders", "Every folder has a colour", "And a lid that lifts when you drag something over it. Drop it in and it gulps."),
 ]
+routes = [("Terminal", "open ~/Projects"), ("Spotlight", "Downloads"), ("Show in Finder", "Invoice.pdf"), ("Any app", "Open folder…")]
+rrows = "".join(f'<div class="rt" style="--i:{i}"><span class="src"><b>{a}</b><code>{b}</code></span><span class="arrow" aria-hidden="true">→</span><span class="to"><span class="to-b">Bindle</span><span class="to-f">Finder</span></span></div>' for i, (a, b) in enumerate(routes))
 fcards = "".join(f'''<div class="card" data-reveal style="--d:{(i % 4) * 0.06:.2f}s">{folder(h)}<span class="tag">{tag}</span><h3>{t}</h3><p>{p}</p></div>''' for i, (h, tag, t, p) in enumerate(features))
 
 finds = [
@@ -216,6 +218,31 @@ index = f'''
   <p class="more" data-reveal><a href="docs/shortcuts.html">All the shortcuts →</a></p>
 </div></section>
 
+<section id="replace-finder"><div class="wrap split flip">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Replace Finder</div>
+    <h2 data-reveal style="--d:.05s">One switch, and <em class="it">folders come here.</em></h2>
+    <p data-reveal style="--d:.1s">Turn on <strong>Bindle › Replace Finder</strong>. Folders opened from Terminal, Spotlight or any app, and every “Show in Finder”, open in Bindle. Finder rests while Bindle runs.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>“Show in Finder” shows it here</strong>, with the file already selected.</span></li>
+      <li><span><strong>Finder stays out of the way.</strong> No windows, no dot in the Dock. It comes back when you quit Bindle.</span></li>
+      <li><span><strong>Turn it off and everything goes back</strong>, just as it was.</span></li>
+    </ul>
+    <p class="fine" data-reveal style="--d:.2s">macOS keeps Finder’s icon in the Dock and lets Finder draw the Desktop, so Desktop icons rest too while Bindle runs. The Trash still opens in Finder.</p>
+  </div>
+  <div class="route" data-reveal style="--d:.1s">
+    <div class="route-top">
+      <div><h3>Replace Finder</h3><div class="sub">Where your folders open</div></div>
+      <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Replace Finder"><span></span></button>
+    </div>
+    <div class="routes">{rrows}</div>
+    <div class="dock" aria-label="The Dock: Finder's icon stays, but only Bindle is running">
+      <div class="tile finder"><div class="face" aria-hidden="true"></div><i></i><span>Finder</span></div>
+      <div class="tile bindle"><img src="assets/icon.png" width="56" height="56" alt=""><i></i><span>Bindle</span></div>
+    </div>
+  </div>
+</div></section>
+
 <section id="get"><div class="wrap">
   <div class="get">
     <div class="copy">
@@ -228,7 +255,7 @@ index = f'''
       <div class="step"><div><strong>Download</strong><p>Use <a href="#top">Download for Mac</a> at the top. Bindle.zip lands in your Downloads.</p></div></div>
       <div class="step"><div><strong>Move it to Applications</strong><p>Open Bindle.zip, then drag Bindle into your Applications folder.</p></div></div>
       <div class="step"><div><strong>Open it</strong><p>Bindle is notarized by Apple, so it opens like any other app. macOS just checks once that you meant to open something you downloaded.</p></div></div>
-      <div class="step"><div><strong>Make it yours</strong><p>Turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
+      <div class="step"><div><strong>Make it yours</strong><p>Turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app, and <strong>Bindle › Replace Finder</strong> to make it the one that opens your folders.</p></div></div>
     </div>
   </div>
 </div></section>
@@ -325,7 +352,7 @@ page("docs/clean-up.html", "Clean Up — Bindle", "How Bindle's Clean Up finds d
 
 # ---------- Docs overview ----------
 toc = [("start", "Get started"), ("window", "The window"), ("home", "Home"), ("files", "Working with files"), ("copies", "Copies and moves"),
-       ("split", "Split view and tabs"), ("workspaces", "Workspaces"), ("look", "Light and dark")]
+       ("split", "Split view and tabs"), ("workspaces", "Workspaces"), ("replace", "Replace Finder"), ("look", "Light and dark")]
 toc_html = '<nav class="toc" aria-label="On this page"><span>On this page</span>' + "".join(f'<a href="#{i}">{l}</a>' for i, l in toc) + "</nav>"
 guides = [("search.html", 205, "Search", "Plain English, filters, paths, every disk."),
           ("clean-up.html", 140, "Clean Up", "What it finds, what’s safe, how Undo works."),
@@ -371,6 +398,15 @@ page("docs/index.html", "Docs — Bindle", "How to install and use Bindle, the s
   <h2 id="workspaces">Workspaces</h2>
   <p><kbd>⌃⌘S</kbd> saves the window’s tabs and split panes as a workspace. Reopen one from the Workspaces menu, or with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>.</p>
 
+  <h2 id="replace">Replace Finder</h2>
+  <p>Turn on <strong>Bindle › Replace Finder</strong>, or tick it on the last page of the welcome tour. Then:</p>
+  <ul>
+    <li><strong>Folders opened anywhere</strong> (Terminal’s <code>open .</code>, Spotlight, another app) open in a Bindle window, and Finder’s window closes. The first time, macOS asks whether Bindle may control Finder; Bindle needs that to see which folder Finder was asked to show.</li>
+    <li><strong>“Show in Finder”</strong> in other apps opens the file’s folder in Bindle with the file selected. Apps that were already open pick this up when you next open them.</li>
+    <li><strong>Finder rests</strong> while Bindle runs: no windows and no dot in the Dock. When you quit Bindle, Finder comes back.</li>
+  </ul>
+  <p>Some things stay with Finder, because macOS keeps them there: its icon in the Dock, the Desktop (its icons hide while Finder rests), and the Trash window. Turn the switch off and everything goes back to how it was.</p>
+
   <h2 id="look">Light and dark</h2>
   <p>Bindle follows your Mac by default. Pick Light or Dark with the moon in the bottom of the sidebar, or under <strong>View › Appearance</strong>.</p>
   </div>
@@ -380,7 +416,8 @@ page("docs/index.html", "Docs — Bindle", "How to install and use Bindle, the s
 # ---------- Q&A ----------
 faq = [
  ("What is Bindle?", "A simpler, faster file browser for macOS, written in native SwiftUI with no dependencies. It opens on Home, searches every disk in plain English, and keeps the numbers you want right under each name."),
- ("Does it replace Finder?", "No. Bindle is an app like any other, and Finder keeps running alongside it (macOS needs it for the desktop and the Trash). Use Bindle for browsing and searching, and Finder whenever you like."),
+ ("Does it replace Finder?", "If you want it to. Turn on <strong>Bindle › Replace Finder</strong> and folders from every app, Terminal and Spotlight, and every “Show in Finder”, open in Bindle while Finder rests. Turn it off and Finder is back in charge. <a href=\"docs/index.html#replace\">How it works</a>."),
+ ("Can I remove Finder from the Dock?", "No. macOS pins Finder’s icon to the Dock, and the only way around that is switching off System Integrity Protection, which we don’t recommend. With Replace Finder on, the icon stays but Finder isn’t running: there’s no dot under it."),
  ("Which Macs does it run on?", "Any Mac on macOS 15 or later."),
  ("What does it cost?", "Nothing. <a href=\"index.html#get\">Download it</a> and it’s yours, or build it from the source on GitHub."),
  ("Does Bindle build its own search index?", "No. It asks the Spotlight index that macOS already keeps for every disk, so there’s nothing to index and nothing running in the background. Results arrive as you type."),

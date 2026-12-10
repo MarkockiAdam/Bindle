@@ -143,6 +143,31 @@
   <p class="more" data-reveal><a href="docs/shortcuts.html">All the shortcuts →</a></p>
 </div></section>
 
+<section id="replace-finder"><div class="wrap split flip">
+  <div class="copy">
+    <div class="eyebrow" data-reveal>Replace Finder</div>
+    <h2 data-reveal style="--d:.05s">One switch, and <em class="it">folders come here.</em></h2>
+    <p data-reveal style="--d:.1s">Turn on <strong>Bindle › Replace Finder</strong>. Folders opened from Terminal, Spotlight or any app, and every “Show in Finder”, open in Bindle. Finder rests while Bindle runs.</p>
+    <ul class="checks" data-reveal style="--d:.15s">
+      <li><span><strong>“Show in Finder” shows it here</strong>, with the file already selected.</span></li>
+      <li><span><strong>Finder stays out of the way.</strong> No windows, no dot in the Dock. It comes back when you quit Bindle.</span></li>
+      <li><span><strong>Turn it off and everything goes back</strong>, just as it was.</span></li>
+    </ul>
+    <p class="fine" data-reveal style="--d:.2s">macOS keeps Finder’s icon in the Dock and lets Finder draw the Desktop, so Desktop icons rest too while Bindle runs. The Trash still opens in Finder.</p>
+  </div>
+  <div class="route" data-reveal style="--d:.1s">
+    <div class="route-top">
+      <div><h3>Replace Finder</h3><div class="sub">Where your folders open</div></div>
+      <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Replace Finder"><span></span></button>
+    </div>
+    <div class="routes"><div class="rt" style="--i:0"><span class="src"><b>Terminal</b><code>open ~/Projects</code></span><span class="arrow" aria-hidden="true">→</span><span class="to"><span class="to-b">Bindle</span><span class="to-f">Finder</span></span></div><div class="rt" style="--i:1"><span class="src"><b>Spotlight</b><code>Downloads</code></span><span class="arrow" aria-hidden="true">→</span><span class="to"><span class="to-b">Bindle</span><span class="to-f">Finder</span></span></div><div class="rt" style="--i:2"><span class="src"><b>Show in Finder</b><code>Invoice.pdf</code></span><span class="arrow" aria-hidden="true">→</span><span class="to"><span class="to-b">Bindle</span><span class="to-f">Finder</span></span></div><div class="rt" style="--i:3"><span class="src"><b>Any app</b><code>Open folder…</code></span><span class="arrow" aria-hidden="true">→</span><span class="to"><span class="to-b">Bindle</span><span class="to-f">Finder</span></span></div></div>
+    <div class="dock" aria-label="The Dock: Finder's icon stays, but only Bindle is running">
+      <div class="tile finder"><div class="face" aria-hidden="true"></div><i></i><span>Finder</span></div>
+      <div class="tile bindle"><img src="assets/icon.png" width="56" height="56" alt=""><i></i><span>Bindle</span></div>
+    </div>
+  </div>
+</div></section>
+
 <section id="get"><div class="wrap">
   <div class="get">
     <div class="copy">
@@ -155,7 +180,7 @@
       <div class="step"><div><strong>Download</strong><p>Use <a href="#top">Download for Mac</a> at the top. Bindle.zip lands in your Downloads.</p></div></div>
       <div class="step"><div><strong>Move it to Applications</strong><p>Open Bindle.zip, then drag Bindle into your Applications folder.</p></div></div>
       <div class="step"><div><strong>Open it</strong><p>Bindle is notarized by Apple, so it opens like any other app. macOS just checks once that you meant to open something you downloaded.</p></div></div>
-      <div class="step"><div><strong>Make it yours</strong><p>Turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app.</p></div></div>
+      <div class="step"><div><strong>Make it yours</strong><p>Turn on <strong>Bindle › Open at Login</strong>, so <kbd>⌃⇧Space</kbd> works from any app, and <strong>Bindle › Replace Finder</strong> to make it the one that opens your folders.</p></div></div>
     </div>
   </div>
 </div></section>

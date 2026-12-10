@@ -173,6 +173,14 @@
   }
   if (toc.length) { addEventListener("scroll", spy, { passive: true }); spy(); }
 
+  // ---- Replace Finder: the switch sends the routes back to Finder and back.
+  document.querySelectorAll(".route .switch").forEach(function (sw) {
+    sw.addEventListener("click", function () {
+      var off = sw.closest(".route").classList.toggle("off");
+      sw.setAttribute("aria-checked", off ? "false" : "true");
+    });
+  });
+
   // ---- Copy buttons.
   // After a click the meta line hands over to "what next": the download itself is the browser's.
   var dl = document.getElementById("download"), next = document.querySelector(".dl-next");
