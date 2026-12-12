@@ -43,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        MainActor.assumeIsolated { FinderSwitch.launched(); FileDrag.start() }
+        MainActor.assumeIsolated { FinderSwitch.launched(); FileDrag.start(); DiskImages.start() }
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(quit(_:reply:)),
                                                      forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEQuitApplication))
     }

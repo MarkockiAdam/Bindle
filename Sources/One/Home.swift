@@ -144,7 +144,7 @@ private struct RecentCard: View {
     @State private var hovering = false
 
     var body: some View {
-        Button { NSWorkspace.shared.open(hit.url) } label: {
+        Button { DiskImages.open(hit.url) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Thumb(url: hit.url, side: 96)
                     .frame(maxWidth: .infinity).frame(height: 124)
@@ -161,7 +161,7 @@ private struct RecentCard: View {
         .animation(Motion.hover, value: hovering)
         .help(hit.url.deletingLastPathComponent().friendlyPath)
         .contextMenu {
-            Button("Open") { NSWorkspace.shared.open(hit.url) }
+            Button("Open") { DiskImages.open(hit.url) }
             Button("Show in Folder") { browser.go(hit.url.deletingLastPathComponent(), select: hit.url) }
         }
     }

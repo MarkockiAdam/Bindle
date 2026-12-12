@@ -157,7 +157,7 @@ struct Palette: View {
         browser.summoned = false
         if reveal { browser.go(hit.url.deletingLastPathComponent(), select: hit.url) }
         else if hit.isFolder { browser.go(hit.url) }
-        else { NSWorkspace.shared.open(hit.url) }
+        else { DiskImages.open(hit.url) }
     }
 }
 

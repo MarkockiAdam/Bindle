@@ -5,8 +5,14 @@ extension URL {
     /// One canonical form for folders, so sidebar, history and selection all compare equal.
     var dir: URL { URL(fileURLWithPath: path, isDirectory: true) }
     var isFolder: Bool {
-        let v = try? resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        let v = try? resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isAliasFileKey])
+        if v?.isAliasFile == true { let to = destination; return to != self && to.isFolder }
         return (v?.isDirectory ?? false) && !(v?.isPackage ?? false)
+    }
+    /// Where a link or alias leads (the "Applications" shortcut in an installer's disk); anything else is itself.
+    var destination: URL {
+        guard (try? resourceValues(forKeys: [.isAliasFileKey]))?.isAliasFile == true else { return self }
+        return (try? URL(resolvingAliasFileAt: self, options: [.withoutUI, .withoutMounting])) ?? self
     }
     /// "~/Documents/Work" instead of "/Users/me/Documents/Work".
     var tildePath: String { (path as NSString).abbreviatingWithTildeInPath }
@@ -37,13 +43,13 @@ struct FileItem: Identifiable, Hashable {
     /// only for rows actually on screen; the URL caches it after the first look.
     var kind: String { (try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey]))?.localizedTypeDescription ?? "" }
 
-    static let keys: Set<URLResourceKey> = [.isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey]
+    static let keys: Set<URLResourceKey> = [.isDirectoryKey, .isPackageKey, .isAliasFileKey, .fileSizeKey, .contentModificationDateKey]
 
     init(_ url: URL) {
         let v = try? url.resourceValues(forKeys: Self.keys)
         self.url = url
         name = url.lastPathComponent
-        isFolder = (v?.isDirectory ?? false) && !(v?.isPackage ?? false)
+        isFolder = v?.isAliasFile == true ? url.isFolder : (v?.isDirectory ?? false) && !(v?.isPackage ?? false)
         size = isFolder ? -1 : Int64(v?.fileSize ?? 0)
         modified = v?.contentModificationDate ?? .distantPast
     }
@@ -125,7 +131,7 @@ enum Pins {
     // MARK: Navigation
 
     func go(_ new: URL, select: URL? = nil) {
-        let new = new.dir
+        let new = new.destination.dir
         home = false
         renaming = nil   // leaving a folder drops a half-typed name rather than blocking every shortcut
         if new != url {
@@ -260,7 +266,7 @@ enum Pins {
     func open(_ urls: [URL]) {
         if NSEvent.modifierFlags.contains(.command), urls.allSatisfy(\.isFolder) { urls.forEach(openTab) }
         else if urls.count == 1, let only = urls.first, only.isFolder { go(only) }
-        else { urls.forEach { NSWorkspace.shared.open($0) } }
+        else { urls.forEach(DiskImages.open) }
     }
 
     /// Returns the undo, so callers with their own UI (Clean Up) can offer it too.
@@ -328,7 +334,7 @@ enum Pins {
     /// Dropped files: move within a disk, copy across disks (like Finder). Hold ⌥ to always copy.
     /// A drop into this folder, or onto a folder inside it. Same disk moves, another disk copies, ⌥ always copies.
     func receive(_ urls: [URL], into target: URL? = nil) {
-        let dir = target ?? url
+        let dir = target?.destination ?? url
         // Never into itself or one of its own subfolders (a recursive copy into itself would never end).
         let urls = urls.filter { dir.path != $0.path && !dir.path.hasPrefix($0.path + "/") }
         transfer(urls, into: dir, move: !NSEvent.modifierFlags.contains(.option), copyAcrossDisks: true)

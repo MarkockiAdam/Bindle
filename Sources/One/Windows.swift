@@ -43,6 +43,7 @@ extension Notification.Name {
 
     /// Opens `url` in a new window that joins `host` as a tab.
     static func newTab(_ url: URL, from host: NSWindow?) {
+        let url = url.destination
         if let host { tabHosts.append(host) }
         openWindow?(value: Start(path: url.path))
     }
@@ -155,6 +156,15 @@ extension Notification.Name {
         NSApp.activate()
         guard let openWindow else { pending += urls; return }
         urls.forEach { openWindow(value: Start(path: $0.path)) }
+    }
+
+    /// Brings forward the window already showing `url`, or opens one.
+    static func show(_ url: URL) {
+        let window = NSApp.windows.first { browsers.object(forKey: $0).map { !$0.home && $0.url.path == url.path } ?? false }
+        guard let window else { openFolders([url]); return }
+        NSApp.activate()
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
     }
 
     static func openPending() {
